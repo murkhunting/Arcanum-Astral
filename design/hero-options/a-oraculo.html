@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARCANUM Oráculo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+/* VOICE  hushed occasion: a reading table at night
+   IDEA   the oracle's table: a deck dealt onto a living nebula
+   PICTURE three engraved cards in real 3D, dealt, tilting with the hand, flipped by touch; WebGL nebula behind
+   COLOUR ink ground, nebula/violet in the shader, gold line, bone text
+   TYPE   Marcellus wordmark and titles, Cormorant Garamond text
+   LAYOUT wordmark across the top, deck centre, copy bottom-left, today's sky bottom-right; phone stacks wordmark, deck, copy, sky */
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;background:radial-gradient(120% 80% at 70% 20%,var(--violet),transparent 60%),radial-gradient(90% 70% at 20% 80%,var(--nebula),transparent 60%),var(--ink)}
+main{position:relative;z-index:1}
+.hero{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;padding:110px max(4vw,16px) 40px;perspective:1400px;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,color-mix(in srgb,var(--ink) 85%,transparent));pointer-events:none;z-index:0}
+.word{position:absolute;left:0;right:0;top:clamp(84px,13vh,150px);margin:0;text-align:center;font:400 clamp(64px,17.5vw,310px)/.9 var(--display);letter-spacing:.04em;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--gold) 70%,transparent);white-space:nowrap;pointer-events:none;user-select:none}
+.word span{display:inline-block;will-change:transform}
+.deck{grid-column:1/-1;grid-row:1;position:relative;z-index:2;align-self:center;justify-self:center;width:var(--cw);height:calc(var(--cw)*1.65);--cw:clamp(132px,15vw,230px);margin-top:clamp(60px,10vh,140px);transform-style:preserve-3d}
+.card{position:absolute;inset:0;transform-style:preserve-3d;cursor:pointer;border:0;padding:0;background:none}
+.card .pose,.card .in{position:absolute;inset:0;transform-style:preserve-3d}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 60px -20px rgb(0 0 0/.7),0 10px 40px -10px color-mix(in srgb,var(--violet) 80%,transparent)}
+.card .f{transform:rotateY(180deg)}
+.card svg{display:block;width:100%;height:100%}
+.card:focus-visible{outline:none}
+.card:focus-visible .in{outline:1px solid var(--gold);outline-offset:6px}
+.copy{grid-column:1;grid-row:2;position:relative;z-index:3;max-width:560px}
+.copy h1{margin:0 0 14px;font:400 clamp(30px,3.4vw,50px)/1.06 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.copy p{margin:0 0 24px;color:var(--soft);max-width:46ch}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.today{grid-column:2;grid-row:2;position:relative;z-index:3;justify-self:end;align-self:end;display:grid;grid-template-columns:auto auto;gap:4px 18px;align-items:center;padding:18px 20px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 70%,transparent)}
+.today svg{grid-row:span 3;width:64px;height:64px}
+.today b{font:400 15px/1.2 var(--display);letter-spacing:.06em;color:var(--gold)}
+.today span{font-size:16px;color:var(--soft);line-height:1.3}
+.today span:first-letter{text-transform:uppercase}
+.hint{position:absolute;z-index:3;left:50%;bottom:28px;translate:-50% 0;font:italic 500 15px/1 var(--text);color:var(--soft);white-space:nowrap}
+.spread{position:relative;padding:clamp(64px,10vw,140px) max(4vw,16px);background:linear-gradient(color-mix(in srgb,var(--ink) 85%,transparent),var(--ink) 30%)}
+.spread .rule{max-width:1240px;margin:0 auto 48px}
+.spread h2{max-width:1240px;margin:0 auto 16px;font:400 clamp(30px,3.6vw,52px)/1.05 var(--display);text-wrap:balance}
+.spread>p{max-width:1240px;margin:0 auto 56px;color:var(--soft)}
+.row{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);perspective:1200px}
+.pos{display:grid;gap:14px;align-content:start}
+.pos .c{aspect-ratio:200/330;max-width:240px;width:100%;transform-style:preserve-3d;box-shadow:0 30px 60px -24px rgb(0 0 0/.8)}
+.pos .c svg{display:block;width:100%;height:100%}
+.pos h3{margin:8px 0 0;font:400 22px/1.1 var(--display);color:var(--gold);letter-spacing:.04em}
+.pos p{margin:0;color:var(--soft);font-size:18px}
+.foot{position:relative;padding:40px max(4vw,16px) 96px;border-top:1px solid var(--hair);background:var(--ink);display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;color:var(--soft);font-size:16px}
+@media (max-width:760px){
+  .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;padding-top:96px;gap:28px}
+  .word{position:relative;top:auto;grid-row:1;font-size:clamp(48px,17vw,120px)}
+  .deck{grid-row:2;margin:20px 0 12px;--cw:clamp(118px,34vw,170px)}
+  .copy{grid-row:3}
+  .today{grid-column:1;grid-row:4;justify-self:start}
+  .hint{display:none}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .pos{grid-template-columns:120px minmax(0,1fr);align-items:start;column-gap:18px}
+  .pos .c{grid-row:span 3}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<nav class="nav" aria-label="Principal">
+  <a class="brand" href="index.html" title="Volver a las opciones"><span class="mk"></span>ARCANUM</a>
+  <ul><li><a href="#">Horóscopo</a></li><li><a href="#">Tarot</a></li><li><a href="#">Carta astral</a></li><li><a href="#">Historial</a></li></ul>
+  <span class="lang"><b>ES</b> / EN</span>
+  <span class="switch" role="group" aria-label="Opciones de diseño"><span>Opción</span><a href="a-oraculo.html" aria-current="page">A</a><a href="b-grabado.html">B</a><a href="c-astrolabio.html">C</a></span>
+  <a class="btn" href="#">Entrar</a>
+</nav>
+<main>
+  <section class="hero" id="hero">
+    <p class="word" aria-hidden="true">ARCANUM</p>
+    <div class="deck" id="deck"></div>
+    <div class="copy">
+      <h1>Tu carta astral, el horóscopo de hoy y una tirada de tarot.</h1>
+      <p>Introduce tu fecha, hora y lugar de nacimiento. Calculamos tu carta al momento y cada día te preparamos el horóscopo y una lectura con las cartas que saques.</p>
+      <div class="ctas"><a class="btn solid" href="#">Calcular mi carta</a><a class="btn" href="#tirada">Tirar tres cartas</a></div>
+    </div>
+    <aside class="today" aria-label="El cielo de hoy">
+      <svg id="moon" viewBox="0 0 64 64" aria-hidden="true"></svg>
+      <b id="mname">Luna</b>
+      <span id="mpct"></span>
+      <span id="tdate"></span>
+    </aside>
+    <span class="hint">Toca una carta para darle la vuelta</span>
+  </section>
+
+  <section class="spread" id="tirada">
+    <div class="rule"><svg viewBox="0 0 14 14"><path d="M7 0L8.6 5.4 14 7 8.6 8.6 7 14 5.4 8.6 0 7 5.4 5.4Z" fill="currentColor"/></svg></div>
+    <h2>Tres cartas: lo que fue, lo que es y lo que viene.</h2>
+    <p>Cada carta se lee según su posición y según las que la rodean. La lectura se guarda en tu historial con la fecha.</p>
+    <div class="row" id="row"></div>
+  </section>
+  <footer class="foot"><span>ARCANUM · Astrología y tarot · Solo con fines de entretenimiento</span><span class="note">Prototipo A de 3 · cartas provisionales generadas por código</span></footer>
+</main>
+
+<script src="common.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script>
+{
+const A = window.ARC;
+document.querySelector('.brand .mk').outerHTML = A.mark;
+
+// ---- Today's sky (real: moon phase and date computed in the browser)
+const mo = A.moon(), sun = A.sunSign();
+const k = mo.illum, waxing = mo.frac < .5, r = 26, rx = Math.abs(1 - 2 * k) * r;
+const lit = waxing ? 1 : 0, term = waxing ? (k < .5 ? 0 : 1) : (k < .5 ? 1 : 0);
+document.getElementById('moon').innerHTML =
+  `<circle cx="32" cy="32" r="${r}" fill="var(--ink-2)" stroke="var(--gold)" stroke-width="1"/>` +
+  `<path d="M32 ${32 - r}A${r} ${r} 0 0 ${lit} 32 ${32 + r}A${rx.toFixed(2)} ${r} 0 0 ${term} 32 ${32 - r}Z" fill="var(--gold)"/>` +
+  `<circle cx="32" cy="32" r="30.5" fill="none" stroke="var(--gold)" stroke-opacity=".35" stroke-dasharray="1 3"/>`;
+document.getElementById('mname').textContent = mo.name;
+document.getElementById('mpct').textContent = `Iluminada al ${Math.round(k * 100)} % · Sol en ${sun.name}`;
+document.getElementById('tdate').textContent = A.fmtDate();
+
+// ---- Cards
+const deckCards = [
+  { numeral: 'XVIII', name: 'LA LUNA', motif: 'moon' },
+  { numeral: 'XIX', name: 'EL SOL', motif: 'sun' },
+  { numeral: 'XVII', name: 'LA ESTRELLA', motif: 'star' },
+];
+const deck = document.getElementById('deck');
+deck.innerHTML = deckCards.map((c, i) =>
+  `<button class="card" data-i="${i}" aria-label="Carta ${i + 1}: dar la vuelta"><span class="pose"><span class="in"><span class="b">${A.back()}</span><span class="f">${A.face(c)}</span></span></span></button>`).join('');
+const cards = [...deck.querySelectorAll('.card')], poses = cards.map(c => c.querySelector('.pose')), inners = cards.map(c => c.querySelector('.in'));
+const fan = [{ x: -78, r: -11, z: -40 }, { x: 0, r: 0, z: 30 }, { x: 78, r: 11, z: -40 }];
+
+const spread = [
+  { c: { numeral: 'XVIII', name: 'LA LUNA', motif: 'moon' }, h: 'Pasado · La Luna', p: 'Una etapa de dudas e intuiciones que no supiste nombrar. Lo que te inquietaba venía de dentro.' },
+  { c: { numeral: 'XIX', name: 'EL SOL', motif: 'sun' }, h: 'Presente · El Sol', p: 'Claridad y energía. Es buen momento para mostrar lo que haces y pedir lo que necesitas.' },
+  { c: { numeral: 'XVII', name: 'LA ESTRELLA', motif: 'star' }, h: 'Futuro · La Estrella', p: 'Calma después del esfuerzo. Lo que estás cuidando ahora empezará a dar fruto.' },
+];
+document.getElementById('row').innerHTML = spread.map(s =>
+  `<article class="pos"><div class="c">${A.face(s.c)}</div><h3>${s.h}</h3><p>${s.p}</p></article>`).join('');
+
+// ---- Wordmark letters
+const word = document.querySelector('.word');
+word.innerHTML = [...word.textContent].map(l => `<span>${l}</span>`).join('');
+
+const RM = A.reduced();
+gsap.registerPlugin(ScrollTrigger);
+
+// Base pose
+poses.forEach((c, i) => gsap.set(c, { xPercent: fan[i].x, rotationZ: fan[i].r, z: fan[i].z }));
+gsap.set(inners, { rotationY: 0 });
+const flipped = [false, false, false];
+const flip = (i, on = !flipped[i]) => {
+  flipped[i] = on;
+  gsap.to(inners[i], { rotationY: on ? 180 : 0, duration: RM ? 0 : 1.1, ease: 'expo.out' });
+  cards[i].setAttribute('aria-label', `Carta ${i + 1}: ${on ? deckCards[i].name.toLowerCase() : 'dar la vuelta'}`);
+};
+cards.forEach((c, i) => c.addEventListener('click', () => flip(i)));
+
+if (RM) {
+  flip(1, true);
+} else {
+  // Entrance: letters rise, cards are dealt from below, the centre card turns
+  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+  tl.from('.word span', { yPercent: 60, opacity: 0, filter: 'blur(12px)', duration: 1.6, stagger: .06 })
+    .from(poses, { y: () => innerHeight * .9, rotationZ: (i) => [-40, 8, 34][i], rotationX: 50, xPercent: 0, duration: 1.5, stagger: .14 }, .2)
+    .add(() => flip(1, true), 1.25)
+    .from('.copy > *', { y: 24, opacity: 0, duration: 1.1, stagger: .1 }, .7)
+    .from('.today, .hint', { opacity: 0, duration: 1.2 }, 1.2);
+
+  // Deck follows the hand (desktop pointer only)
+  if (matchMedia('(pointer:fine)').matches) {
+    const rx = gsap.quickTo(deck, 'rotationX', { duration: .9, ease: 'power3.out' });
+    const ry = gsap.quickTo(deck, 'rotationY', { duration: .9, ease: 'power3.out' });
+    const wx = gsap.quickTo(word, 'x', { duration: 1.4, ease: 'power3.out' });
+    addEventListener('pointermove', e => {
+      const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5;
+      ry(nx * 26); rx(-ny * 18); wx(-nx * 30);
+    });
+  }
+
+  // Scroll: the deck opens into a spread and drifts away as the reading appears
+  gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: .8 } })
+    .to(cards[0], { x: () => -Math.min(innerWidth * .16, 260), rotationZ: 7, y: 60 }, 0)
+    .to(cards[2], { x: () => Math.min(innerWidth * .16, 260), rotationZ: -7, y: 60 }, 0)
+    .to(cards[1], { y: 40 }, 0)
+    .to('.word', { yPercent: -40, opacity: .25 }, 0);
+  gsap.from('.pos .c', { rotationY: -24, rotationX: 8, y: 40, stagger: .12, ease: 'none',
+    scrollTrigger: { trigger: '#row', start: 'top 95%', end: 'top 45%', scrub: .6 } });
+}
+
+// ---- WebGL nebula (raw, single fragment shader). Falls back to the CSS gradient on the canvas.
+const cv = document.getElementById('sky');
+const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+if (gl) {
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = `precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 R=mat2(.8,.6,-.6,.8);for(int i=0;i<5;i++){v+=a*n(p);p=R*p*2.02;a*=.5;}return v;}
+void main(){vec2 uv=(gl_FragCoord.xy-.5*r)/r.y;vec2 mm=(m-.5)*vec2(r.x/r.y,1.);float tt=t*.045;
+vec2 q=vec2(fbm(uv*1.5+tt),fbm(uv*1.5-tt+5.2));
+vec2 w=vec2(fbm(uv*1.3+2.*q+vec2(1.7,9.2)+tt*1.4+mm*.35),fbm(uv*1.3+2.*q+vec2(8.3,2.8)-tt));
+float f=fbm(uv*1.15+2.4*w);
+vec3 ink=vec3(.043,.055,.133),neb=vec3(.086,.125,.353),vio=vec3(.231,.165,.447),gold=vec3(.804,.667,.4);
+vec3 c=mix(ink,neb,smoothstep(.28,.78,f));
+c=mix(c,vio*1.25,smoothstep(.5,1.,length(w)*.72)*.85);
+c+=gold*pow(smoothstep(.55,1.,f*q.x*1.7),3.)*.4;
+float d=length(uv-mm);c+=gold*.07*exp(-d*d*5.);
+c*=1.-.6*smoothstep(.35,1.35,length(uv*vec2(.75,1.)));
+vec2 sp=uv*85.;vec2 id=floor(sp);vec2 fp=fract(sp)-.5;float rn=h(id);
+float s=step(.982,rn)*smoothstep(.14,0.,length(fp-(vec2(h(id+3.),h(id+7.))-.5)*.6))*(.55+.45*sin(t*1.7+rn*80.));
+c+=mix(vec3(.95,.92,.86),gold,.35)*s;
+gl_FragColor=vec4(c,1.);}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+  if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't'), uM = gl.getUniformLocation(pr, 'm');
+    const mouse = { x: .6, y: .55 }, tgt = { x: .6, y: .55 };
+    addEventListener('pointermove', e => { tgt.x = e.clientX / innerWidth; tgt.y = 1 - e.clientY / innerHeight; });
+    const size = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 1.5) * (innerWidth < 760 ? .6 : .75);
+      cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+      gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uR, cv.width, cv.height);
+    };
+    size(); addEventListener('resize', size);
+    let t0 = performance.now(), raf = 0;
+    const frame = now => {
+      mouse.x += (tgt.x - mouse.x) * .04; mouse.y += (tgt.y - mouse.y) * .04;
+      gl.uniform1f(uT, (now - t0) / 1000 + 20); gl.uniform2f(uM, mouse.x, mouse.y);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!RM) raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    document.addEventListener('visibilitychange', () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden && !RM) raf = requestAnimationFrame(frame);
+    });
+  }
+}
+}
+</script>
+</body>
+</html>

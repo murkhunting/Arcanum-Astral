@@ -1,0 +1,76 @@
+---
+// /es/tarot/cartas/ (78-card index) and /es/tarot/cartas/{carta}/ (one card) in one view
+import Base from '../layouts/Base.astro';
+import CardArt from '../components/CardArt.astro';
+import { path, t } from '../i18n/index.js';
+import Faq from '../components/Faq.astro';
+import { faqFor, cardFaq } from '../data/faq.js';
+import { CARDS, SUITS } from '../data/tarot/index.js';
+import { ELEMENTS, PLANET_NAMES, SIGNS } from '../data/signs.js';
+const { lang, card } = Astro.props;
+const T = t(lang), es = lang === 'es';
+const site = Astro.site?.href.replace(/\/$/, '');
+const crumbsBase = [{ name: 'Tarot', href: path(lang, 'tarot') }, { name: es ? 'Cartas' : 'Cards', href: path(lang, 'cards') }];
+const astroName = k => PLANET_NAMES[lang][k] || SIGNS.find(s => s.id === k)?.name[lang];
+let title, description, crumbs, jsonld = [], prev, next, suit;
+if (card) {
+  const n = card.name[lang];
+  title = es ? `${n} en el tarot: significado al derecho, invertida y en el amor | ARCANUM` : `${n} tarot card meaning: upright, reversed and love | ARCANUM`;
+  if (title.length > 70) title = es ? `${n}: significado en el tarot | ARCANUM` : `${n} tarot meaning | ARCANUM`;
+  description = (es ? `${n}: ${card.kw.up.es}. ` : `${n}: ${card.kw.up.en}. `) + card.up[lang].split(/(?<=\.)\s/)[0];
+  if (description.length > 155) description = description.slice(0, 152).replace(/\s\S*$/, '') + '…';
+  crumbs = [...crumbsBase, { name: n, href: path(lang, 'card', card.slug[lang]) }];
+  prev = CARDS[(card.id + 77) % 78]; next = CARDS[(card.id + 1) % 78];
+  suit = card.suit && SUITS.find(s => s.id === card.suit);
+  jsonld = { '@context': 'https://schema.org', '@type': 'Article', headline: es ? `${n}: significado en el tarot` : `${n}: tarot meaning`, inLanguage: lang, url: site + path(lang, 'card', card.slug[lang]), author: { '@type': 'Organization', name: 'ARCANUM' } };
+} else {
+  title = es ? 'Significado de las 78 cartas del tarot | ARCANUM' : 'Meaning of all 78 tarot cards | ARCANUM';
+  description = es ? 'Los 22 Arcanos Mayores y los 56 Menores (Bastos, Copas, Espadas y Oros): significado al derecho, invertidas, en el amor y en el trabajo.' : 'The 22 Major Arcana and 56 Minor Arcana (Wands, Cups, Swords, Pentacles): upright, reversed, love and work meanings.';
+  crumbs = crumbsBase;
+}
+const groups = [{ title: T.major + (es ? 'es' : ''), about: es ? 'Los 22 Arcanos Mayores hablan de grandes temas y etapas de la vida.' : 'The 22 Major Arcana speak of major themes and stages of life.', cards: CARDS.filter(c => c.arcana === 'major') },
+  ...SUITS.map(s => ({ title: s.name[lang], about: s.about[lang], cards: CARDS.filter(c => c.suit === s.id) }))];
+---
+<Base lang={lang} route={card ? 'card' : 'cards'} params={card ? { es: card.slug.es, en: card.slug.en } : {}} title={title} description={description} crumbs={crumbs} jsonld={jsonld} ogType={card ? 'article' : 'website'}>
+  {card ? (
+    <div class="card-page">
+      <CardArt card={card} lang={lang} />
+      <div>
+        <p class="date-line">{card.arcana === 'major' ? T.major : `${T.minor} · ${suit.name[lang]}`} · {ELEMENTS[lang][card.element]}{card.astro && ` · ${astroName(card.astro)}`}</p>
+        <h1>{card.name[lang]}</h1>
+        <div class="answer-box glass"><p>{card.up[lang]}</p></div>
+        <div class="mean">
+          <article class="glass"><h2>{T.up}</h2><p class="kw">{card.kw.up[lang]}</p><p>{card.up[lang]}</p></article>
+          <article class="glass"><h2>{T.rev}</h2><p class="kw">{card.kw.rev[lang]}</p><p>{card.rev[lang]}</p></article>
+          <article class="glass"><h2>{T.love}</h2><p>{card.love[lang]}</p></article>
+          <article class="glass"><h2>{T.work}</h2><p>{card.work[lang]}</p></article>
+        </div>
+        <section class="prose">
+          <h2>{T.advice}</h2><p>{card.advice[lang]}</p>
+          <h2>{es ? 'Influencia positiva o negativa (¿sí o no?)' : 'Positive or negative influence (yes or no?)'}</h2>
+          <p>{T.yesno[card.yesno]}. {es ? 'Invertida, su influencia se debilita o se retrasa, y depende más de lo que cambies tú.' : 'Reversed, its influence weakens or is delayed, and depends more on what you change.'}</p>
+          <h2>{es ? 'En una tirada de tres cartas' : 'In a three-card spread'}</h2>
+          <p>{es ? `En el pasado, ${card.name.es} señala lo que ya influyó: ${card.kw.up.es}. En el presente, es el tema que está en juego ahora. En el futuro, indica hacia dónde va la situación si nada cambia.` : `In the past position, ${card.name.en} points to what has already shaped things: ${card.kw.up.en}. In the present, it is the issue at stake now. In the future, it shows where things head if nothing changes.`}</p>
+        </section>
+        <div class="block"><Faq items={cardFaq(card, lang)} lang={lang} /></div>
+        <p class="row" style="margin-top:28px"><a class="btn solid" href={path(lang, 'tarot')}>{es ? 'Hacer una tirada' : 'Get a reading'}</a></p>
+        <nav class="pager" aria-label={es ? 'Cartas' : 'Cards'}>
+          <a href={path(lang, 'card', prev.slug[lang])}>← {prev.name[lang]}</a>
+          <a href={path(lang, 'card', next.slug[lang])}>{next.name[lang]} →</a>
+        </nav>
+      </div>
+    </div>
+  ) : (
+    <>
+      <h1>{es ? 'Significado de las cartas del tarot' : 'Tarot card meanings'}</h1>
+      <div class="answer-box glass"><p>{es ? 'El tarot tiene 78 cartas: 22 Arcanos Mayores, que hablan de grandes etapas, y 56 Arcanos Menores repartidos en cuatro palos (Bastos, Copas, Espadas y Oros) que describen el día a día. Cada carta cambia de sentido si sale invertida.' : 'The tarot has 78 cards: 22 Major Arcana, which speak of life’s big stages, and 56 Minor Arcana in four suits (Wands, Cups, Swords and Pentacles) describing everyday life. Each card changes meaning when reversed.'}</p></div>
+      {groups.map(g => (
+        <section class="block">
+          <h2>{g.title}</h2><p class="lead">{g.about}</p>
+          <ul class="deck-grid">{g.cards.map(c => <li><a href={path(lang, 'card', c.slug[lang])}><CardArt card={c} lang={lang} /><span><b>{c.name[lang]}</b><small>{c.kw.up[lang]}</small></span></a></li>)}</ul>
+        </section>
+      ))}
+      <div class="block"><Faq items={faqFor('cards', lang)} lang={lang} /></div>
+    </>
+  )}
+</Base>

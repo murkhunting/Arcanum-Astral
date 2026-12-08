@@ -1,0 +1,7 @@
+---
+import View from '../../../../views/Compat.astro';
+import { PAIRS, pairSlug } from '../../../../data/compat.js';
+export const getStaticPaths = () => PAIRS.map(([a, b]) => ({ params: { slug: pairSlug(a, b, 'es') }, props: { pair: [a, b] } }));
+const { pair } = Astro.props;
+---
+<View lang="es" pair={pair} />

@@ -1,0 +1,49 @@
+---
+// Methodology page (E-E-A-T, PLAN §17.4): exactly how the chart, the horoscope and the readings are produced.
+import Base from '../layouts/Base.astro';
+import { path } from '../i18n/index.js';
+import Faq from '../components/Faq.astro';
+import { faqFor } from '../data/faq.js';
+const { lang } = Astro.props;
+const es = lang === 'es';
+const title = es ? 'Cómo se calcula la carta astral: método y fuentes | ARCANUM' : 'How the birth chart is calculated: method and sources | ARCANUM';
+const description = es ? 'Efemérides, zona horaria histórica, ascendente, casas Whole Sign y aspectos: el método exacto con el que ARCANUM calcula tu carta astral.' : 'Ephemerides, historical time zones, ascendant, Whole Sign houses and aspects: exactly how ARCANUM calculates your birth chart.';
+const crumbs = [{ name: es ? 'Carta astral' : 'Birth chart', href: path(lang, 'chart') }, { name: es ? 'Método' : 'Method', href: path(lang, 'method') }];
+const jsonld = { '@context': 'https://schema.org', '@type': 'Article', headline: title.split(' | ')[0], inLanguage: lang, author: { '@type': 'Organization', name: 'ARCANUM' } };
+---
+<Base lang={lang} route="method" title={title} description={description} crumbs={crumbs} jsonld={jsonld}>
+  <div class="prose">
+    <h1>{es ? 'Cómo calculamos tu carta astral' : 'How we calculate your birth chart'}</h1>
+    {es ? <>
+      <div class="answer-box glass"><p>Convertimos tu hora local de nacimiento a tiempo universal con la zona horaria histórica de tu ciudad, calculamos la posición aparente de cada astro con las efemérides de la librería astronómica <i>astronomy-engine</i>, y obtenemos el ascendente a partir del tiempo sidéreo local. Las casas siguen el sistema Whole Sign.</p></div>
+      <h2>1. Lugar y hora</h2>
+      <p>Buscamos tu ciudad en la base de datos geográfica de Open-Meteo (GeoNames), que devuelve latitud, longitud y zona horaria IANA (por ejemplo, Europe/Madrid). Con esa zona aplicamos las reglas históricas de horario de verano que trae tu navegador, de modo que un nacimiento en julio de 1976 en Madrid se convierte correctamente a tiempo universal.</p>
+      <h2>2. Posiciones de los astros</h2>
+      <p>Calculamos la longitud eclíptica geocéntrica aparente (con aberración) del Sol, la Luna y de Mercurio a Plutón, en el zodiaco tropical. Para comprobar la precisión comparamos con posiciones publicadas: para el 1 de enero de 2000 a las 12:00 en Greenwich obtenemos el Sol a 10°22′ de Capricornio y la Luna a 13°19′ de Escorpio, igual que las efemérides de referencia. El nodo lunar es el nodo medio.</p>
+      <h2>3. Ascendente, medio cielo y casas</h2>
+      <p>A partir del tiempo sidéreo aparente de Greenwich y tu longitud obtenemos el tiempo sidéreo local; con él, la oblicuidad de la eclíptica y tu latitud calculamos el ascendente y el medio cielo. Las doce casas son de signo entero: la casa 1 es todo el signo del ascendente, la 2 el siguiente, y así sucesivamente.</p>
+      <h2>4. Aspectos</h2>
+      <p>Medimos la distancia angular entre cada par de planetas y marcamos conjunción (0°, orbe 8°), sextil (60°, 4°), cuadratura (90°, 6°), trígono (120°, 6°) y oposición (180°, 8°). Si interviene el Sol o la Luna, el orbe aumenta 2°.</p>
+      <h2>5. Interpretaciones, horóscopo y tarot</h2>
+      <p>Los textos de la carta están escritos por nosotros, uno por combinación (Sol, Luna y ascendente en cada signo). El horóscopo diario se genera cada madrugada a partir del signo y la fase de la Luna y su relación con cada signo. Las tiradas de tarot se barajan en el servidor con un generador criptográfico y se leen con reglas propias basadas en la tradición del tarot: significado de cada carta en su posición, proporción de Arcanos Mayores, palo dominante, cartas invertidas, números repetidos y combinaciones.</p>
+      <h2>Límites</h2>
+      <p>La astrología y el tarot no son ciencias y aquí se ofrecen con fines de entretenimiento y reflexión personal. No sustituyen el consejo de profesionales de la salud, el derecho o las finanzas.</p>
+    </> : <>
+      <div class="answer-box glass"><p>We convert your local birth time to universal time using your city’s historical time zone, calculate each body’s apparent position with the ephemerides of the <i>astronomy-engine</i> library, and derive the ascendant from local sidereal time. Houses use the Whole Sign system.</p></div>
+      <h2>1. Place and time</h2>
+      <p>We look up your city in Open-Meteo’s geographic database (GeoNames), which returns latitude, longitude and the IANA time zone (for example Europe/London). With that zone we apply the historical daylight-saving rules shipped with your browser, so a birth in July 1976 is correctly converted to universal time.</p>
+      <h2>2. Planet positions</h2>
+      <p>We calculate the apparent geocentric ecliptic longitude (with aberration) of the Sun, Moon and Mercury to Pluto, in the tropical zodiac. To check accuracy we compare with published positions: for 1 January 2000 at 12:00 in Greenwich we get the Sun at 10°22′ Capricorn and the Moon at 13°19′ Scorpio, matching reference ephemerides. The lunar node is the mean node.</p>
+      <h2>3. Ascendant, midheaven and houses</h2>
+      <p>From Greenwich apparent sidereal time and your longitude we get local sidereal time; with it, the obliquity of the ecliptic and your latitude we calculate the ascendant and midheaven. The twelve houses are whole signs: house 1 is the whole rising sign, house 2 the next sign, and so on.</p>
+      <h2>4. Aspects</h2>
+      <p>We measure the angle between each pair of planets and mark conjunction (0°, orb 8°), sextile (60°, 4°), square (90°, 6°), trine (120°, 6°) and opposition (180°, 8°). When the Sun or Moon is involved, the orb grows by 2°.</p>
+      <h2>5. Interpretations, horoscope and tarot</h2>
+      <p>The chart texts are written by us, one per combination (Sun, Moon and rising sign in each sign). The daily horoscope is generated every morning from the Moon’s sign and phase and its relation to each sign. Tarot spreads are shuffled on the server with a cryptographic generator and read with our own rules based on tarot tradition: each card’s meaning in its position, the share of Major Arcana, dominant suit, reversals, repeated numbers and combinations.</p>
+      <h2>Limits</h2>
+      <p>Astrology and tarot are not sciences and are offered here for entertainment and personal reflection. They are not a substitute for medical, legal or financial advice.</p>
+    </>}
+    <p><a class="btn solid" href={path(lang, 'chart')}>{es ? 'Calcular mi carta' : 'Calculate my chart'}</a></p>
+  </div>
+  <div class="block"><Faq items={faqFor('method', lang)} lang={lang} /></div>
+</Base>

@@ -1,0 +1,73 @@
+/* ARCANUM — base shared by the three hero options.
+   Palette from PLAN.md §11.3, unchanged. Night world: one fixed palette in both themes. */
+:root{
+  color-scheme:dark;
+  --ink:#0B0E22;
+  --ink-2:#0E1230;
+  --violet:#3B2A72;
+  --nebula:#16205A;
+  --gold:#CDAA66;
+  --gold-shade:#8C7142;
+  --bone:#E9E2D2;
+  --soft:color-mix(in srgb,var(--bone) 68%,transparent);
+  --line:color-mix(in srgb,var(--gold) 38%,transparent);
+  --hair:color-mix(in srgb,var(--gold) 18%,transparent);
+  --display:"Marcellus","Cormorant Garamond",Georgia,serif;
+  --text:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--ink);scroll-behavior:auto}
+body{margin:0;background:var(--ink);color:var(--bone);font:500 19px/1.55 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,svg{max-width:100%}
+::selection{background:var(--gold);color:var(--ink)}
+:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+html{scrollbar-color:var(--gold-shade) var(--ink);scrollbar-width:thin}
+input{caret-color:var(--gold)}
+
+/* Floating glass nav: the only glass on the page (PLAN §11.3) */
+.nav{position:fixed;z-index:50;top:16px;left:50%;translate:-50% 0;width:min(1240px,calc(100% - 32px));display:flex;align-items:center;gap:28px;padding:10px 12px 10px 20px;border-radius:24px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bone) 13%,transparent),color-mix(in srgb,var(--bone) 4%,transparent));
+  border:1px solid color-mix(in srgb,var(--bone) 18%,transparent);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.14),0 12px 32px -12px rgb(0 0 0/.6);
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.nav{background:color-mix(in srgb,var(--ink) 88%,transparent)}}
+.brand{display:flex;align-items:center;gap:10px;font:400 17px/1 var(--display);letter-spacing:.22em;text-decoration:none;color:var(--bone)}
+.brand svg{width:26px;height:26px;flex:none;color:var(--gold)}
+.nav ul{display:flex;gap:22px;margin:0 auto 0 12px;padding:0;list-style:none}
+.nav ul a{font:400 15px/1 var(--display);letter-spacing:.06em;text-decoration:none;color:var(--soft);transition:color .25s}
+.nav ul a:hover{color:var(--bone)}
+.lang{font:400 13px/1 var(--display);letter-spacing:.1em;color:var(--soft)}
+.lang b{color:var(--gold);font-weight:400}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 22px;border:1px solid var(--gold);background:transparent;color:var(--gold);font:400 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .3s var(--ease-out),color .3s var(--ease-out)}
+.btn:hover{background:var(--gold);color:var(--ink)}
+.btn.solid{background:var(--gold);color:var(--ink)}
+.btn.solid:hover{background:var(--bone);border-color:var(--bone)}
+.btn svg{width:16px;height:16px}
+.nav .btn{min-height:40px;padding:0 18px;font-size:13px}
+@media (max-width:860px){.nav ul,.lang{display:none}.nav{gap:12px;justify-content:space-between}}
+
+/* Option switcher (prototype only), inside the nav */
+.switch{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line)}
+.switch span{padding:0 8px 0 6px;font:400 12px/1 var(--display);letter-spacing:.08em;color:var(--soft)}
+.switch a{display:grid;place-items:center;width:34px;height:34px;font:400 14px/1 var(--display);text-decoration:none;color:var(--soft)}
+.switch a:hover{color:var(--bone);background:color-mix(in srgb,var(--bone) 8%,transparent)}
+.switch a[aria-current]{color:var(--ink);background:var(--gold)}
+@media (max-width:860px){.switch span{display:none}}
+@media (max-width:380px){.brand{letter-spacing:.12em}.nav .btn{padding:0 12px}}
+
+/* Ornamental rule */
+.rule{display:flex;align-items:center;gap:14px;color:var(--gold)}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:var(--line)}
+.rule svg{width:14px;height:14px;flex:none}
+
+/* Film grain shared overlay */
+.grain{position:fixed;inset:-50%;z-index:40;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+
+.note{font:italic 500 15px/1.4 var(--text);color:var(--soft)}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}*{scroll-behavior:auto!important}}

@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { path } from '../i18n/index.js';
+const { lang } = Astro.props;
+const es = lang === 'es';
+---
+<Base lang={lang} route="home" title={es ? 'Página no encontrada | ARCANUM' : 'Page not found | ARCANUM'} description={es ? 'Esta página no existe.' : 'This page does not exist.'} noindex>
+  <div class="prose">
+    <h1>{es ? 'Esta página se ha perdido entre las estrellas' : 'This page is lost among the stars'}</h1>
+    <p class="lead">{es ? 'El enlace no existe o ha cambiado. Prueba con una de estas:' : 'The link does not exist or has changed. Try one of these:'}</p>
+    <p class="row">
+      <a class="btn solid" href={path(lang, 'chart')}>{es ? 'Carta astral' : 'Birth chart'}</a>
+      <a class="btn ghost" href={path(lang, 'horoscope')}>{es ? 'Horóscopo de hoy' : 'Today’s horoscope'}</a>
+      <a class="btn ghost" href={path(lang, 'tarot')}>Tarot</a>
+      <a class="btn ghost" href={path(lang, 'home')}>{es ? 'Inicio' : 'Home'}</a>
+    </p>
+  </div>
+</Base>

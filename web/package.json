@@ -1,0 +1,24 @@
+{
+  "name": "arcanum-web",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "node scripts/data.mjs && astro dev",
+    "build": "node scripts/data.mjs && astro build && node scripts/postbuild.mjs",
+    "preview": "astro preview",
+    "api": "node scripts/data.mjs && php -S 127.0.0.1:8787 ../api/dev-router.php"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/cinzel-decorative": "^5.3.1",
+    "@fontsource/lora": "^5.3.1",
+    "astro": "^7.4.14",
+    "astronomy-engine": "^2.1.19",
+    "gsap": "^3.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  }
+}

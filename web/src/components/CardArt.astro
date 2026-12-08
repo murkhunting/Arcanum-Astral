@@ -1,0 +1,5 @@
+---
+import { face } from '../lib/art.js';
+const { card, lang, rev = false, cls = '' } = Astro.props;
+---
+<span class={`card-art ${rev ? 'rev' : ''} ${cls}`} set:html={face(card, lang)} />

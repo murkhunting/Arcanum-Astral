@@ -1,0 +1,107 @@
+---
+// About, privacy, terms and cookies. Texts are a starting point: have them reviewed before launch (PLAN §15).
+import Base from '../layouts/Base.astro';
+import { path } from '../i18n/index.js';
+const { lang, page } = Astro.props;
+const es = lang === 'es';
+const updated = es ? 'Última actualización: 6 de diciembre de 2026' : 'Last updated: 6 December 2026';
+const P = {
+  about: es ? { t: 'Quiénes somos', d: 'ARCANUM es un sitio de astrología y tarot en español e inglés: carta astral calculada con efemérides, horóscopo diario y tiradas con lectura.' }
+            : { t: 'About ARCANUM', d: 'ARCANUM is an astrology and tarot site in Spanish and English: birth charts calculated from ephemerides, a daily horoscope and readings.' },
+  privacy: es ? { t: 'Política de privacidad', d: 'Qué datos guarda ARCANUM, para qué, durante cuánto tiempo y cómo puedes exportarlos o borrarlos.' }
+              : { t: 'Privacy policy', d: 'What data ARCANUM stores, why, for how long and how you can export or delete it.' },
+  terms: es ? { t: 'Términos de uso', d: 'Condiciones de uso de ARCANUM: cuentas, límites de tiradas gratuitas y naturaleza de los contenidos.' }
+            : { t: 'Terms of use', d: 'Terms of use for ARCANUM: accounts, free reading limits and the nature of the content.' },
+  cookies: es ? { t: 'Política de cookies', d: 'Las cookies que usa ARCANUM: solo técnicas, sin publicidad ni seguimiento de terceros.' }
+              : { t: 'Cookie policy', d: 'The cookies ARCANUM uses: technical only, no advertising or third-party tracking.' },
+}[page];
+---
+<Base lang={lang} route={page} title={`${P.t} | ARCANUM`} description={P.d} crumbs={[{ name: P.t, href: path(lang, page) }]}>
+  <div class="prose">
+    <h1>{P.t}</h1>
+    <p class="lead">{P.d}</p>
+    {page === 'about' && (es ? <>
+      <h2>Qué hacemos</h2>
+      <p>Calculamos cartas astrales con precisión astronómica, publicamos cada mañana el horóscopo de los doce signos y ofrecemos tiradas de tarot con lectura completa. Todo el contenido está escrito por nosotros y se puede leer sin cuenta.</p>
+      <h2>Cómo trabajamos</h2>
+      <p>Explicamos el método con detalle en <a href={path(lang, 'method')}>cómo se calcula la carta astral</a>. No usamos tus datos para publicidad y no vendemos información a terceros.</p>
+      <h2>Con qué espíritu</h2>
+      <p>La astrología y el tarot son lenguajes simbólicos para pensar sobre uno mismo. Los ofrecemos para el entretenimiento y la reflexión, nunca como sustituto de un consejo profesional.</p>
+    </> : <>
+      <h2>What we do</h2>
+      <p>We calculate birth charts with astronomical accuracy, publish the horoscope for all twelve signs every morning and offer tarot readings with full interpretations. All content is written by us and can be read without an account.</p>
+      <h2>How we work</h2>
+      <p>We explain the method in detail in <a href={path(lang, 'method')}>how the birth chart is calculated</a>. We do not use your data for advertising and do not sell information to third parties.</p>
+      <h2>In what spirit</h2>
+      <p>Astrology and tarot are symbolic languages for thinking about yourself. We offer them for entertainment and reflection, never as a substitute for professional advice.</p>
+    </>)}
+    {page === 'privacy' && (es ? <>
+      <h2>Datos que guardamos</h2>
+      <ul>
+        <li><b>Cuenta:</b> correo electrónico, nombre visible (opcional) y contraseña cifrada.</li>
+        <li><b>Datos de nacimiento:</b> solo si decides guardarlos: fecha, hora, lugar y coordenadas.</li>
+        <li><b>Lecturas:</b> las tiradas que haces con tu cuenta, con su pregunta y tus notas.</li>
+        <li><b>Técnicos:</b> un identificador anónimo en una cookie para aplicar los límites de tiradas gratuitas, y la IP de los intentos de inicio de sesión durante 24 horas para evitar abusos.</li>
+      </ul>
+      <h2>Para qué</h2>
+      <p>Para darte el servicio: mostrarte tu carta y tu historial. La base legal es la ejecución del servicio que solicitas al crear tu cuenta. No usamos tus datos para publicidad ni perfiles comerciales.</p>
+      <h2>Cálculo en tu navegador</h2>
+      <p>La carta astral se calcula en tu dispositivo. La búsqueda de ciudades consulta la API geográfica de Open-Meteo con el texto que escribes, sin datos personales.</p>
+      <h2>Tus derechos</h2>
+      <p>Desde tu perfil puedes descargar todos tus datos en JSON y borrar tu cuenta con todo su contenido de forma inmediata. También puedes escribirnos para ejercer tus derechos de acceso, rectificación, supresión, oposición y portabilidad, y reclamar ante la Agencia Española de Protección de Datos.</p>
+      <h2>Conservación</h2>
+      <p>Guardamos tus datos mientras tengas cuenta. Al borrarla se eliminan al momento de la base de datos; las copias de seguridad se renuevan en un máximo de 30 días.</p>
+    </> : <>
+      <h2>Data we store</h2>
+      <ul>
+        <li><b>Account:</b> email address, display name (optional) and hashed password.</li>
+        <li><b>Birth data:</b> only if you choose to save it: date, time, place and coordinates.</li>
+        <li><b>Readings:</b> the spreads you do with your account, with their question and your notes.</li>
+        <li><b>Technical:</b> an anonymous identifier in a cookie to apply free reading limits, and the IP of login attempts for 24 hours to prevent abuse.</li>
+      </ul>
+      <h2>Why</h2>
+      <p>To provide the service: show you your chart and history. The legal basis is performing the service you request when you create your account. We do not use your data for advertising or commercial profiling.</p>
+      <h2>Calculation in your browser</h2>
+      <p>The birth chart is calculated on your device. City search queries Open-Meteo’s geographic API with the text you type, without personal data.</p>
+      <h2>Your rights</h2>
+      <p>From your profile you can download all your data as JSON and delete your account with all its content immediately. You can also write to us to exercise your rights of access, rectification, erasure, objection and portability, and complain to your data protection authority.</p>
+      <h2>Retention</h2>
+      <p>We keep your data while you have an account. Deleting it removes it from the database at once; backups roll over within 30 days.</p>
+    </>)}
+    {page === 'terms' && (es ? <>
+      <h2>El servicio</h2>
+      <p>ARCANUM ofrece cálculos astrológicos, horóscopos y tiradas de tarot con fines de entretenimiento y reflexión personal. Los contenidos no son consejo médico, psicológico, legal ni financiero.</p>
+      <h2>Tiradas gratuitas</h2>
+      <p>Sin cuenta puedes hacer una carta del día cada día y una tirada de tres cartas cada semana (hora de España). Al registrarte recibes una tirada de Cruz Celta. Los límites pueden cambiar; lo indicaremos en esta página.</p>
+      <h2>Tu cuenta</h2>
+      <p>Eres responsable de tu contraseña. Puedes borrar tu cuenta en cualquier momento desde tu perfil. Podemos suspender cuentas que abusen del servicio.</p>
+      <h2>Contenido</h2>
+      <p>Los textos, ilustraciones y código de ARCANUM son nuestros. Puedes compartir tus lecturas con fines personales.</p>
+    </> : <>
+      <h2>The service</h2>
+      <p>ARCANUM offers astrological calculations, horoscopes and tarot readings for entertainment and personal reflection. The content is not medical, psychological, legal or financial advice.</p>
+      <h2>Free readings</h2>
+      <p>Without an account you can draw one card of the day every day and one three-card spread every week (Spanish time). Registering gives you one Celtic Cross reading. Limits may change; we will say so on this page.</p>
+      <h2>Your account</h2>
+      <p>You are responsible for your password. You can delete your account at any time from your profile. We may suspend accounts that abuse the service.</p>
+      <h2>Content</h2>
+      <p>ARCANUM’s texts, illustrations and code are ours. You may share your readings for personal purposes.</p>
+    </>)}
+    {page === 'cookies' && (es ? <>
+      <p>Solo usamos cookies técnicas, necesarias para que el sitio funcione. No hay cookies de publicidad ni de analítica de terceros, así que no te pedimos consentimiento.</p>
+      <table class="ptable"><thead><tr><th>Cookie</th><th>Para qué</th><th>Duración</th></tr></thead><tbody>
+        <tr><td>arc_sid</td><td>Mantener tu sesión iniciada</td><td>30 días</td></tr>
+        <tr><td>arc_anon</td><td>Contar las tiradas gratuitas sin cuenta</td><td>1 año</td></tr>
+      </tbody></table>
+      <p>El navegador también guarda tu última carta calculada en el almacenamiento de sesión, que se borra al cerrar la pestaña.</p>
+    </> : <>
+      <p>We only use technical cookies needed for the site to work. There are no advertising or third-party analytics cookies, so we do not ask for consent.</p>
+      <table class="ptable"><thead><tr><th>Cookie</th><th>Purpose</th><th>Duration</th></tr></thead><tbody>
+        <tr><td>arc_sid</td><td>Keep you logged in</td><td>30 days</td></tr>
+        <tr><td>arc_anon</td><td>Count free readings without an account</td><td>1 year</td></tr>
+      </tbody></table>
+      <p>Your browser also keeps your last calculated chart in session storage, which is cleared when you close the tab.</p>
+    </>)}
+    {page !== 'about' && <p class="hint">{updated}</p>}
+  </div>
+</Base>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARCANUM Astrolabio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+/* VOICE  occasion, instrument-like: precise and quiet
+   IDEA   a brass astrolabe you set with your birth date
+   PICTURE a 3D gold astrolabe in deep space: zodiac ring, armillary rings, orbiting planets; the ring turns to your sign
+   COLOUR ink space, gold instrument, bone readouts; violet and nebula only as distant haze
+   TYPE   Marcellus for the ring, titles and readouts, Cormorant Garamond for text
+   LAYOUT scene full-bleed; title top-left; sign readout right; birth form as a bar along the bottom; phone: title, scene band, readout, form */
+.stage{position:absolute;inset:0;z-index:-1}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+#scene:active{cursor:grabbing}
+.hero{position:relative;height:100svh;min-height:680px;overflow:hidden;background:radial-gradient(60% 50% at 50% 55%,color-mix(in srgb,var(--nebula) 60%,transparent),transparent 70%),radial-gradient(40% 40% at 85% 15%,color-mix(in srgb,var(--violet) 45%,transparent),transparent 70%),var(--ink)}
+.ui{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);grid-template-rows:auto 1fr auto;padding:112px max(4vw,16px) 28px;pointer-events:none}
+.ui>*{pointer-events:auto}
+.ui h1{grid-column:1;margin:0;max-width:13ch;font:400 clamp(40px,5vw,84px)/1 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.ui .sub{grid-column:1;margin:18px 0 0;max-width:38ch;color:var(--soft)}
+.read{grid-column:2;grid-row:1/3;align-self:center;justify-self:end;text-align:right}
+.read small{display:block;font:400 14px/1.3 var(--display);letter-spacing:.1em;color:var(--soft)}
+.read b{display:block;margin:6px 0 10px;font:400 clamp(44px,4.6vw,76px)/1 var(--display);color:var(--gold)}
+.read dl{display:grid;grid-template-columns:auto auto;gap:4px 16px;justify-content:end;margin:0;font-size:17px}
+.read dt{color:var(--soft)}.read dd{margin:0}
+.form{grid-column:1/-1;grid-row:3;align-self:end;display:flex;flex-wrap:wrap;align-items:end;gap:14px 18px;padding:16px 18px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 82%,transparent)}
+.f{display:grid;gap:6px;flex:1 1 150px}
+.f label{font:400 13px/1 var(--display);letter-spacing:.08em;color:var(--gold)}
+.f input{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);background:var(--ink);color:var(--bone);font:500 17px/1 var(--text);border-radius:0;color-scheme:dark}
+.f input:focus{outline:none;border-color:var(--gold)}
+.f.wide{flex:2 1 220px}
+.form .btn{flex:0 0 auto}
+.msg{flex-basis:100%;margin:0;font-size:16px;color:var(--soft);min-height:1.3em}
+.drag{margin:14px 0 0;font:italic 500 15px/1.3 var(--text);color:var(--soft)}
+.how{position:relative;padding:clamp(64px,9vw,130px) max(4vw,16px);background:var(--ink)}
+.how>div{max-width:1240px;margin:0 auto}
+.how h2{margin:0 0 48px;max-width:20ch;font:400 clamp(32px,3.8vw,56px)/1.04 var(--display);text-wrap:balance}
+.steps{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+.steps article{padding:28px 28px 8px 0;border-right:1px solid var(--hair)}
+.steps article+article{padding-left:28px}
+.steps article:last-child{border-right:0}
+.steps h3{margin:0 0 10px;font:400 24px/1.1 var(--display);color:var(--gold)}
+.steps p{margin:0 0 14px;color:var(--soft)}
+.steps ul{margin:0;padding:0;list-style:none;font-size:17px}
+.steps li{padding:8px 0;border-top:1px solid var(--hair);display:flex;justify-content:space-between;gap:12px}
+.steps li span{color:var(--soft)}
+.foot{padding:40px max(4vw,16px) 96px;border-top:1px solid var(--hair);display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;color:var(--soft);font-size:16px;background:var(--ink)}
+@media (max-width:820px){
+  .hero{height:auto;min-height:0}
+  .stage{position:relative;height:78vw;min-height:300px;max-height:520px;margin:4px calc(-1*max(4vw,16px)) 0}
+  .ui{height:auto;grid-template-columns:minmax(0,1fr);padding-top:96px;gap:0}
+  .ui h1{font-size:clamp(36px,10vw,56px)}
+  .read{grid-column:1;grid-row:auto;justify-self:start;text-align:left;margin:8px 0 20px}
+  .read dl{justify-content:start}
+  .form{grid-row:auto}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .steps article,.steps article+article{padding:24px 0 8px;border-right:0;border-bottom:1px solid var(--hair)}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<nav class="nav" aria-label="Principal">
+  <a class="brand" href="index.html" title="Volver a las opciones"><span class="mk"></span>ARCANUM</a>
+  <ul><li><a href="#">Horóscopo</a></li><li><a href="#">Tarot</a></li><li><a href="#">Carta astral</a></li><li><a href="#">Historial</a></li></ul>
+  <span class="lang"><b>ES</b> / EN</span>
+  <span class="switch" role="group" aria-label="Opciones de diseño"><span>Opción</span><a href="a-oraculo.html">A</a><a href="b-grabado.html">B</a><a href="c-astrolabio.html" aria-current="page">C</a></span>
+  <a class="btn" href="#">Entrar</a>
+</nav>
+<main>
+  <section class="hero" id="hero">
+    <div class="ui">
+      <h1>Pon el cielo en la hora en que naciste.</h1>
+      <p class="sub">Tu fecha gira el zodiaco hasta tu signo solar. Con la hora y el lugar calculamos también tu Luna, tu ascendente y las doce casas.</p>
+      <div class="stage"><canvas id="scene" aria-label="Astrolabio en 3D. Arrástralo para girar el zodiaco."></canvas></div>
+      <div class="read" aria-live="polite">
+        <small>Sol en</small>
+        <b id="sign">Sagitario</b>
+        <dl><dt>Fechas</dt><dd id="dates"></dd><dt>Elemento</dt><dd id="el"></dd><dt>Regente</dt><dd id="ru"></dd></dl>
+        <p class="drag">Arrastra el zodiaco para girarlo</p>
+      </div>
+      <form class="form" id="form" novalidate>
+        <div class="f"><label for="bd">Fecha de nacimiento</label><input id="bd" type="date" value="1994-12-04" required></div>
+        <div class="f"><label for="bt">Hora</label><input id="bt" type="time" value="08:30"></div>
+        <div class="f wide"><label for="bp">Lugar</label><input id="bp" type="text" value="Valencia, España" autocomplete="off"></div>
+        <button class="btn solid" type="submit">Calcular mi carta</button>
+        <p class="msg" id="msg"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="how">
+    <div>
+      <h2>Lo que calculamos con tus datos</h2>
+      <div class="steps">
+        <article><h3>Carta astral</h3><p>Posición de cada planeta en el momento exacto de tu nacimiento, con la zona horaria histórica de tu ciudad.</p>
+          <ul><li>Sol, Luna y ascendente <span>con hora</span></li><li>Mercurio a Plutón <span>signo y grado</span></li><li>Doce casas <span>Whole Sign</span></li><li>Aspectos <span>orbes ajustables</span></li></ul></article>
+        <article><h3>Horóscopo diario</h3><p>Un texto nuevo cada mañana para tu signo, con la fase de la Luna del día.</p>
+          <ul><li>Fase lunar <span id="lun"></span></li><li>Idiomas <span>ES · EN</span></li></ul></article>
+        <article><h3>Tarot</h3><p>Tiradas de una, tres o diez cartas. Cada lectura se guarda en tu historial.</p>
+          <ul><li>Mazo <span>78 cartas</span></li><li>Tiradas <span>1 · 3 · 10</span></li></ul></article>
+      </div>
+    </div>
+  </section>
+  <footer class="foot"><span>ARCANUM · Astrología y tarot · Solo con fines de entretenimiento</span><span class="note">Prototipo C de 3 · datos de ejemplo en el formulario</span></footer>
+</main>
+
+<script src="common.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script>
+{
+const A = window.ARC, RM = A.reduced();
+document.querySelector('.brand .mk').outerHTML = A.mark;
+const mo = A.moon();
+document.getElementById('lun').textContent = `${mo.name}, ${Math.round(mo.illum * 100)} %`;
+
+const EL = ['Fuego', 'Tierra', 'Aire', 'Agua'];
+const RU = ['Marte', 'Venus', 'Mercurio', 'Luna', 'Sol', 'Mercurio', 'Venus', 'Plutón', 'Júpiter', 'Saturno', 'Urano', 'Neptuno'];
+const DR = ['21 mar – 19 abr', '20 abr – 20 may', '21 may – 20 jun', '21 jun – 22 jul', '23 jul – 22 ago', '23 ago – 22 sep', '23 sep – 22 oct', '23 oct – 21 nov', '22 nov – 21 dic', '22 dic – 19 ene', '20 ene – 18 feb', '19 feb – 20 mar'];
+const GOLD = '#CDAA66', BONE = '#E9E2D2';
+
+const cv = document.getElementById('scene');
+let THREEok = !!window.THREE;
+let renderer;
+try { renderer = THREEok && new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { THREEok = false; }
+
+let cur = 0;
+const show = (i) => {
+  cur = ((i % 12) + 12) % 12;
+  document.getElementById('sign').textContent = A.SIGNS[cur][0];
+  document.getElementById('dates').textContent = DR[cur];
+  document.getElementById('el').textContent = EL[cur % 4];
+  document.getElementById('ru').textContent = RU[cur];
+};
+
+if (THREEok) {
+  const T = THREE;
+  const scene = new T.Scene();
+  const cam = new T.PerspectiveCamera(38, 1, .1, 200);
+  cam.position.set(0, 1.2, 11);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+
+  // ---- Stars: soft round points with twinkle
+  const N = innerWidth < 800 ? 1800 : 4200, pos = new Float32Array(N * 3), seed = new Float32Array(N), col = new Float32Array(N * 3);
+  const g1 = new T.Color(GOLD), b1 = new T.Color(BONE);
+  for (let i = 0; i < N; i++) {
+    const r = 18 + Math.random() * 60, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * .6, r * Math.sin(ph) * Math.sin(th) - 10], i * 3);
+    seed[i] = Math.random();
+    const c = b1.clone().lerp(g1, Math.random() * .7); col.set([c.r, c.g, c.b], i * 3);
+  }
+  const sg = new T.BufferGeometry();
+  sg.setAttribute('position', new T.BufferAttribute(pos, 3)); sg.setAttribute('seed', new T.BufferAttribute(seed, 1)); sg.setAttribute('color', new T.BufferAttribute(col, 3));
+  const sm = new T.ShaderMaterial({
+    uniforms: { t: { value: 0 }, px: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexColors: true,
+    vertexShader: 'attribute float seed;uniform float t;uniform float px;varying float a;varying vec3 vc;void main(){vc=color;vec4 mv=modelViewMatrix*vec4(position,1.);a=.35+.65*(.5+.5*sin(t*(1.+seed*2.)+seed*40.));gl_PointSize=(1.+seed*2.6)*px*(60./-mv.z);gl_Position=projectionMatrix*mv;}',
+    fragmentShader: 'varying float a;varying vec3 vc;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vc,a*smoothstep(.5,0.,d));}',
+  });
+  const stars = new T.Points(sg, sm); scene.add(stars);
+
+  // ---- The instrument
+  const inst = new T.Group(); inst.rotation.x = .42; inst.rotation.z = -.08; scene.add(inst);
+  const plane = new T.Group(); plane.rotation.x = -Math.PI / 2; inst.add(plane);   // XY geometry → horizontal plane
+
+  // Zodiac ring texture drawn in polar coordinates
+  const S = 2048, tc = document.createElement('canvas'); tc.width = tc.height = S;
+  const ctx = tc.getContext('2d'), tex = new T.CanvasTexture(tc);
+  tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const RO = 3.6, RI = 2.9, k = S / 2 / RO;
+  function drawRing() {
+    ctx.clearRect(0, 0, S, S);
+    ctx.save(); ctx.translate(S / 2, S / 2);
+    ctx.strokeStyle = GOLD; ctx.fillStyle = GOLD;
+    const ring = (r, w, a = 1) => { ctx.globalAlpha = a; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, r * k, 0, Math.PI * 2); ctx.stroke(); };
+    ring(RO - .02, 3); ring(RO - .09, 1.2); ring(RI + .02, 3); ring(RI + .2, 1.2, .7);
+    for (let d = 0; d < 360; d++) {
+      const a = -d * Math.PI / 180, big = d % 30 === 0, mid = d % 5 === 0;
+      const r1 = (RI + .2) * k, r2 = r1 - (big ? .18 : mid ? .1 : .05) * k;
+      ctx.globalAlpha = big ? 1 : .75; ctx.lineWidth = big ? 3 : 1.4;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); ctx.stroke();
+      if (big) { ctx.beginPath(); ctx.moveTo(Math.cos(a) * (RO - .09) * k, Math.sin(a) * (RO - .09) * k); ctx.lineTo(Math.cos(a) * (RI + .2) * k, Math.sin(a) * (RI + .2) * k); ctx.stroke(); }
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    A.SIGNS.forEach((s, i) => {
+      const psi = -(i * 30 + 15) * Math.PI / 180, on = i === cur;
+      const name = s[0].toUpperCase(), r = ((RO - .09) + (RI + .2)) / 2 * k;
+      ctx.font = `${on ? 64 : 54}px Marcellus, serif`;
+      ctx.globalAlpha = on ? 1 : .78; ctx.fillStyle = on ? BONE : GOLD;
+      // letters laid along the arc, tops toward the centre so the near side reads upright
+      const chars = [...name], span = chars.reduce((w, ch) => w + ctx.measureText(ch).width + 10, -10);
+      let ang = psi + span / 2 / r;
+      for (const ch of chars) {
+        const w = ctx.measureText(ch).width + 10, mid = ang - (w - 10) / 2 / r;
+        ctx.save(); ctx.rotate(mid - Math.PI / 2); ctx.fillText(ch, 0, r); ctx.restore();
+        ang -= w / r;
+      }
+    });
+    ctx.restore(); tex.needsUpdate = true;
+  }
+  const zring = new T.Mesh(new T.RingGeometry(RI, RO, 256, 1), new T.MeshBasicMaterial({ map: tex, transparent: true, side: T.DoubleSide, depthWrite: false }));
+  plane.add(zring);
+  // faint violet disc under the ring for depth
+  const disc = new T.Mesh(new T.CircleGeometry(RO, 128), new T.MeshBasicMaterial({ color: 0x16205A, transparent: true, opacity: .35, depthWrite: false }));
+  disc.position.z = -.01; plane.add(disc);
+
+  // Armillary rings
+  const gold = new T.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: .75 });
+  const arms = [[2.5, .012, [0, 0, 0]], [2.2, .01, [Math.PI / 2, 0, .4]], [1.9, .01, [Math.PI / 2.6, .8, 0]], [3.85, .008, [0, 0, 0]]].map(([r, tb, rot]) => {
+    const m = new T.Mesh(new T.TorusGeometry(r, tb, 8, 200), gold); m.rotation.set(...rot); plane.add(m); return m;
+  });
+  // Pointer that marks the sign at the front
+  const ptr = new T.Mesh(new T.ConeGeometry(.09, .3, 3), new T.MeshBasicMaterial({ color: BONE }));
+  ptr.position.set(0, .02, RO + .3); ptr.rotation.x = -Math.PI / 2; inst.add(ptr);
+
+  // Sun: engraved rays + glow, drawn once on a canvas sprite
+  const sc = document.createElement('canvas'); sc.width = sc.height = 512; const sx = sc.getContext('2d');
+  const gr = sx.createRadialGradient(256, 256, 0, 256, 256, 256);
+  gr.addColorStop(0, 'rgba(233,226,210,.95)'); gr.addColorStop(.12, 'rgba(205,170,102,.85)'); gr.addColorStop(.35, 'rgba(205,170,102,.18)'); gr.addColorStop(1, 'rgba(205,170,102,0)');
+  sx.fillStyle = gr; sx.fillRect(0, 0, 512, 512);
+  sx.strokeStyle = GOLD; sx.lineWidth = 2; sx.stroke(new Path2D(A.rays(256, 256, 60, 150, 16, 12, -90)));
+  sx.beginPath(); sx.arc(256, 256, 56, 0, 7); sx.stroke();
+  const sunTex = new T.CanvasTexture(sc); sunTex.colorSpace = T.SRGBColorSpace;
+  const sun = new T.Sprite(new T.SpriteMaterial({ map: sunTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+  sun.scale.set(2.6, 2.6, 1); inst.add(sun);
+
+  // Planets on tilted orbits
+  const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.25, GOLD); g.addColorStop(1, 'rgba(205,170,102,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
+  const planets = [[.95, 1.6, .16], [1.35, 1.1, .2], [1.75, .8, .24], [2.2, .55, .3], [2.7, .36, .22]].map(([r, sp, s], i) => {
+    const p = new T.Sprite(new T.SpriteMaterial({ map: dot, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+    p.scale.set(s, s, 1); inst.add(p);
+    const orbit = new T.Mesh(new T.TorusGeometry(r, .004, 6, 160), new T.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: .28 }));
+    orbit.rotation.x = Math.PI / 2; inst.add(orbit);
+    return { p, r, sp, ph: i * 1.7 };
+  });
+
+  // ---- Ring rotation: sign i's centre (angle i*30+15) brought to the front (-90°)
+  const target = i => (-90 - (i * 30 + 15)) * Math.PI / 180;
+  const st = { z: target(cur) - Math.PI * 1.5 };
+  const turnTo = (i, dur = 2.2) => {
+    show(i); drawRing();
+    let tz = target(cur); while (tz - st.z > Math.PI) tz -= Math.PI * 2; while (st.z - tz > Math.PI) tz += Math.PI * 2;
+    gsap.to(st, { z: tz, duration: RM ? 0 : dur, ease: 'expo.out', overwrite: true });
+  };
+
+  // Drag to spin, snap to the nearest sign on release
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, z: st.z }; gsap.killTweensOf(st); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag) return; st.z = drag.z + (e.clientX - drag.x) * .006; });
+  const release = () => {
+    if (!drag) return; drag = null;
+    const i = Math.round((-90 * Math.PI / 180 - st.z) / (Math.PI / 6) - .5);
+    turnTo(((i % 12) + 12) % 12, 1.2);
+  };
+  cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
+
+  // Parallax with the pointer
+  const look = { x: 0, y: 0 }, lt = { x: 0, y: 0 };
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { lt.x = e.clientX / innerWidth - .5; lt.y = e.clientY / innerHeight - .5; } });
+
+  const size = () => {
+    const w = cv.clientWidth, h = cv.clientHeight;
+    renderer.setSize(w, h, false); cam.aspect = w / h;
+    // keep the instrument whole on narrow screens; on wide ones, sit it slightly right of centre
+    cam.position.z = w / h < 1 ? 15.5 : 13.6; inst.position.x = w > 1100 ? .35 : 0; inst.position.y = w / h < 1 ? 0 : .05;
+    cam.updateProjectionMatrix();
+  };
+  size(); addEventListener('resize', size);
+
+  // Scroll: the camera dives into the instrument
+  gsap.registerPlugin(ScrollTrigger);
+  const dive = { p: 0 }, intro = { tilt: 0, spin: 0, s: 1 };
+  ScrollTrigger.create({ trigger: '#hero', start: 'top top', end: 'bottom top', scrub: .6, onUpdate: s => { dive.p = s.progress; } });
+
+  let visible = true, raf = 0;
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(loop); }).observe(cv);
+  const clock = new T.Clock();
+  function loop() {
+    raf = 0;
+    const t = clock.getElapsedTime(), m = RM ? 0 : 1;
+    look.x += (lt.x - look.x) * .05; look.y += (lt.y - look.y) * .05;
+    zring.rotation.z = st.z;
+    arms[0].rotation.z = t * .05 * m; arms[1].rotation.y = t * .09 * m; arms[2].rotation.x = Math.PI / 2.6 + t * .07 * m; arms[3].rotation.z = -t * .02 * m;
+    planets.forEach(o => { const a = o.ph + t * o.sp * .25 * m; o.p.position.set(Math.cos(a) * o.r, 0, Math.sin(a) * o.r); });
+    sun.material.rotation = t * .04 * m;
+    inst.rotation.y = look.x * .35 + intro.spin; inst.rotation.x = .42 + intro.tilt + look.y * .2 - dive.p * .35; inst.scale.setScalar(intro.s);
+    cam.position.y = 1.2 - dive.p * 1.4; cam.lookAt(0, -dive.p * .6, 0);
+    cam.zoom = 1 + dive.p * 1.6; cam.updateProjectionMatrix();
+    stars.rotation.y = t * .004; sm.uniforms.t.value = t;
+    renderer.render(scene, cam);
+    if (visible && !document.hidden && (!RM || drag || gsap.isTweening(st) || gsap.isTweening(intro))) raf = requestAnimationFrame(loop);
+  }
+
+  // Entrance: the instrument swings in and the ring turns to today's sun sign
+  show(A.sunSign().index);
+  const redraw = () => { drawRing(); if (!raf) raf = requestAnimationFrame(loop); };
+  document.fonts.load('64px Marcellus').then(redraw, redraw);
+  drawRing();
+  if (!RM) {
+    gsap.from(intro, { tilt: 1.1, spin: -.9, s: .55, duration: 2.8, ease: 'expo.out' });
+    gsap.from('.ui h1, .ui .sub, .read, .form', { y: 24, opacity: 0, duration: 1.3, stagger: .12, ease: 'expo.out', delay: .3 });
+  }
+  turnTo(cur, 3.2);
+  raf = requestAnimationFrame(loop);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) raf = requestAnimationFrame(loop); });
+  window.__turn = turnTo;
+} else {
+  show(A.sunSign().index);
+}
+
+// ---- Form: the date turns the ring; submit is a prototype
+const bd = document.getElementById('bd');
+const fromInput = () => { const [y, m, d] = bd.value.split('-').map(Number); if (!y) return null; return new Date(y, m - 1, d); };
+bd.addEventListener('change', () => { const d = fromInput(); if (!d) return; const i = A.sunSign(d).index; window.__turn ? window.__turn(i) : show(i); });
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = fromInput(), msg = document.getElementById('msg');
+  if (!d) { msg.textContent = 'Falta la fecha de nacimiento.'; bd.focus(); return; }
+  const i = A.sunSign(d).index;
+  window.__turn ? window.__turn(i) : show(i);
+  msg.textContent = `Sol en ${A.SIGNS[i][0]}. En la web real aquí se calculan la Luna, el ascendente y las casas.`;
+});
+}
+</script>
+</body>
+</html>

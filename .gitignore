@@ -1,0 +1,11 @@
+# secrets and local data
+api/config.php
+.data/
+# build output and dependencies
+web/node_modules/
+web/dist/
+web/.astro/
+.DS_Store
+# third-party Claude Code skills installed locally (not project code)
+.claude/skills/
+.claude/settings.local.json

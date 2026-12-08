@@ -1,0 +1,7 @@
+---
+import View from '../../../../../views/Cards.astro';
+import { CARDS } from '../../../../../data/tarot/index.js';
+export const getStaticPaths = () => CARDS.map(c => ({ params: { slug: c.slug.en }, props: { item: c } }));
+const { item } = Astro.props;
+---
+<View lang="en" card={item} />

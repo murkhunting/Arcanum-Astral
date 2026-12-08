@@ -1,0 +1,31 @@
+---
+import { path, t } from '../i18n/index.js';
+import { mark } from '../lib/art.js';
+const { lang, route, href } = Astro.props;
+const T = t(lang);
+const SECTION = { chart: 'chart', method: 'chart', tarot: 'tarot', horoscope: 'horoscope', horoscopeSign: 'horoscope', cards: 'library', card: 'library', signs: 'library', sign: 'library', library: 'library', compat: 'compat', compatPair: 'compat' };
+const active = SECTION[route];
+const items = [['chart', 'chart'], ['tarot', 'tarot'], ['horoscope', 'horoscope'], ['compat', 'compat'], ['library', 'library']];
+---
+<span class="hd-sky" aria-hidden="true"><span class="sky-glow"></span></span>
+<header class="hd" id="hd">
+  <a class="brand" href={path(lang, 'home')}><span set:html={mark} />ARCANUM ASTRAL</a>
+  <nav class="menu" aria-label={T.mainNav}>
+    <span class="glide" aria-hidden="true"></span>
+    {items.map(([k, r]) => <a href={path(lang, r)} aria-current={active === k ? 'page' : undefined}>{T.nav[k]}</a>)}
+  </nav>
+  <div class="tools">
+    <nav class="seg" aria-label={T.langNav}>
+      <span class="glide" aria-hidden="true"></span>
+      <a href={href.es} hreflang="es" lang="es" aria-current={lang === 'es' ? 'true' : undefined}>ES</a>
+      <a href={href.en} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+    </nav>
+    <a class="btn solid login" id="acct" href={path(lang, 'login')} data-profile={path(lang, 'profile')} data-label-in={T.profile}>{T.login}</a>
+    <button class="burger" id="burger" aria-label={T.menuOpen} aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 6h16M2 14h16"/></svg></button>
+  </div>
+</header>
+<div class="sheet" id="sheet">
+  {items.map(([k, r]) => <a href={path(lang, r)}>{T.nav[k]}</a>)}
+  <a href={lang === 'es' ? href.en : href.es}>{T.otherLang}</a>
+  <a href={path(lang, 'login')} class="acct-m btn solid">{T.login}</a>
+</div>

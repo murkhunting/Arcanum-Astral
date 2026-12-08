@@ -1,0 +1,27 @@
+---
+// Private pages (noindex): login, register, reset, profile, history
+import Base from '../layouts/Base.astro';
+import AuthApp from '../islands/AuthApp.jsx';
+import ProfileApp from '../islands/ProfileApp.jsx';
+import HistoryApp from '../islands/HistoryApp.jsx';
+import { path } from '../i18n/index.js';
+const { lang, page } = Astro.props;
+const es = lang === 'es';
+const links = Object.fromEntries(['home', 'login', 'register', 'reset', 'profile', 'history', 'chart', 'tarot', 'terms', 'privacy'].map(k => [k, path(lang, k)]));
+const H = {
+  login: es ? ['Entrar', 'Entra para ver tu carta, tu historial y tus tiradas.'] : ['Log in', 'Log in to see your chart, your history and your readings.'],
+  register: es ? ['Crear cuenta gratis', 'Guarda tu carta astral y tus lecturas. Incluye una tirada de Cruz Celta.'] : ['Create a free account', 'Save your birth chart and readings. Includes one Celtic Cross reading.'],
+  reset: es ? ['Recuperar contraseña', 'Te enviamos un enlace para elegir una contraseña nueva.'] : ['Reset password', 'We will send you a link to choose a new password.'],
+  profile: es ? ['Mi perfil', ''] : ['My profile', ''],
+  history: es ? ['Historial de lecturas', 'Todas tus tiradas con su fecha, sus cartas y la lectura.'] : ['Reading history', 'All your readings with their date, cards and interpretation.'],
+}[page];
+---
+<Base lang={lang} route={page} title={`${H[0]} | ARCANUM`} description={H[1] || H[0]} noindex>
+  <div class={page === 'profile' || page === 'history' ? '' : 'narrow'}>
+    {page !== 'profile' && <h1>{H[0]}</h1>}
+    {H[1] && page !== 'profile' && <p class="lead">{H[1]}</p>}
+    {['login', 'register', 'reset'].includes(page) && <AuthApp client:load lang={lang} mode={page} links={links} />}
+    {page === 'profile' && <ProfileApp client:load lang={lang} links={links} />}
+    {page === 'history' && <HistoryApp client:load lang={lang} links={links} />}
+  </div>
+</Base>

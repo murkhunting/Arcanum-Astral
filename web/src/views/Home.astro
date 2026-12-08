@@ -1,0 +1,208 @@
+---
+import Base from '../layouts/Base.astro';
+import { path, t } from '../i18n/index.js';
+import { SIGNS, ELEMENTS, PLANET_NAMES, dateRange } from '../data/signs.js';
+import { CARDS } from '../data/tarot/index.js';
+import Faq from '../components/Faq.astro';
+import { faqFor } from '../data/faq.js';
+const { lang } = Astro.props;
+const T = t(lang), es = lang === 'es';
+const site = Astro.site?.href.replace(/\/$/, '');
+const P = PLANET_NAMES[lang];
+const majors = CARDS.filter(c => c.arcana === 'major');
+const first = s => s.split(/(?<=\.)\s/)[0];
+
+const C = es ? {
+  title: 'Carta astral gratis, horóscopo de hoy y tirada de tarot | ARCANUM',
+  desc: 'Calcula gratis tu carta astral con ascendente y casas, lee el horóscopo de hoy de tu signo y haz una tirada de tarot de 1, 3 o 10 cartas.',
+  h1: 'Astrología y tarot para leer tu propio cielo',
+  sub: 'ARCANUM calcula tu carta astral con la fecha, la hora y el lugar exactos de tu nacimiento, escribe cada día el horóscopo de los doce signos y te ofrece tiradas con las 78 cartas del tarot. Gratis y explicado paso a paso.',
+  discover: 'Descubre más',
+  callouts: [['horo', 'horoscope', 'Horóscopo', 'Cada mañana, lo que el cielo del día dice de tu signo.'], ['chart', 'chart', 'Carta astral', 'Dónde estaban el Sol, la Luna y los planetas cuando naciste.'], ['tarot', 'tarot', 'Tarot', 'Tiradas de 1, 3 o 10 cartas con los 78 arcanos.']],
+  chartH: 'Calcula tu carta astral', chartP: 'Con tu fecha, hora y lugar de nacimiento calculamos tu Sol, tu Luna, tu ascendente y las doce casas. Gira el zodiaco para conocer cada signo.',
+  astro: 'Astrolabio en 3D. Arrástralo para girar el zodiaco; pasa el cursor para revelar sus inscripciones.',
+  formT: 'Fecha, hora y lugar de nacimiento', bd: 'Fecha de nacimiento', bt: 'Hora', bp: 'Lugar', calc: 'Calcular mi carta', placeEx: 'Ciudad de nacimiento',
+  tarotK: 'Tarot', tarotH: 'Pregunta a los Arcanos', tarotP: 'Realizamos lecturas de cartas online con las 78 cartas del tarot. Cada lectura combina el significado de cada carta con su posición.',
+  spreads: [['1', 'Tirada de 1 carta', 'Descubre lo que marcan tus astros cada día.'], ['3', 'Tirada de 3 cartas', 'Lectura del pasado, el presente y el futuro.'], ['10', 'Cruz Celta de 10 cartas', 'Para situaciones más profundas.']],
+  tarotCta: 'Hacer una tirada', tarotCta2: 'Significado de las cartas',
+  deckHint: 'Toca el mazo para sacar un Arcano Mayor', deckLabel: 'Mazo de tarot en 3D: tócalo para sacar una carta', deckAgain: 'Saca otra',
+  horoK: 'Horóscopo', horoH: 'El cielo de hoy', horoP: 'Un texto nuevo cada madrugada para cada signo, con el amor, el trabajo, la Luna del día y un consejo.', horoCta: 'Leer el horóscopo de hoy',
+  compatK: 'Compatibilidad', compatH: '¿Qué tal os lleváis según las estrellas?', compatP: 'Elige dos signos y mira vuestra compatibilidad en el amor, la amistad, los negocios y la familia. Con las dos cartas natales, la comparación es mucho más precisa.',
+  compatA: 'Tu signo', compatB: 'Su signo', compatCta: 'Ver compatibilidad', compatCta2: 'Comparar cartas natales',
+  rels: ['Amor', 'Amistad', 'Negocios', 'Familia'],
+  libK: 'Biblioteca Arcana', libH: 'Todo lo que hay detrás de cada lectura', libP: 'El significado de las 78 cartas, los 12 signos, cómo se calcula la carta astral y cómo se escribe el horóscopo, reunidos en un solo lugar.',
+  lib: [['cards', '', '78 cartas del tarot', 'Significado normal, invertida, en el amor y en el trabajo.'], ['signs', '', 'Los 12 signos', 'Fechas, elemento, regente y personalidad de cada signo.'], ['method', '', 'Cómo se calcula la carta', 'Efemérides, zona horaria histórica, ascendente y casas.'], ['library', '#leer', 'Cómo se lee el tarot', 'Posición, cartas invertidas y el conjunto de la tirada.']],
+  libCta: 'Entrar en la Biblioteca',
+  faqH: 'Preguntas frecuentes',
+  sun: ['Sol', 'centro del sistema'], periods: ['88 días', '225 días', '687 días', '11,9 años', '29,5 años', '84 años', '165 años', '248 años'],
+} : {
+  title: 'Free birth chart, daily horoscope and tarot reading | ARCANUM',
+  desc: 'Calculate your free birth chart with rising sign and houses, read today’s horoscope for your sign and get a 1, 3 or 10-card tarot reading.',
+  h1: 'Astrology and tarot to read your own sky',
+  sub: 'ARCANUM calculates your birth chart from the exact date, time and place you were born, writes a daily horoscope for all twelve signs and offers readings with the 78 tarot cards. Free, and explained step by step.',
+  discover: 'Discover more',
+  callouts: [['horo', 'horoscope', 'Horoscope', 'Every morning, what the day’s sky says about your sign.'], ['chart', 'chart', 'Birth chart', 'Where the Sun, Moon and planets were when you were born.'], ['tarot', 'tarot', 'Tarot', '1, 3 or 10-card readings with all 78 arcana.']],
+  chartH: 'Calculate your birth chart', chartP: 'With your date, time and place of birth we calculate your Sun, Moon, rising sign and the twelve houses. Turn the zodiac to meet each sign.',
+  astro: '3D astrolabe. Drag it to turn the zodiac; move the pointer over it to reveal its engravings.',
+  formT: 'Date, time and place of birth', bd: 'Date of birth', bt: 'Time', bp: 'Place', calc: 'Calculate my chart', placeEx: 'City of birth',
+  tarotK: 'Tarot', tarotH: 'Ask the Arcana', tarotP: 'We give online card readings with all 78 tarot cards. Each reading combines every card’s meaning with its position.',
+  spreads: [['1', 'One-card reading', 'See what your stars hold for you each day.'], ['3', 'Three-card reading', 'A reading of past, present and future.'], ['10', 'Ten-card Celtic Cross', 'For deeper situations.']],
+  tarotCta: 'Get a reading', tarotCta2: 'Tarot card meanings',
+  deckHint: 'Tap the deck to draw a Major Arcana card', deckLabel: '3D tarot deck: tap it to draw a card', deckAgain: 'Draw another',
+  horoK: 'Horoscope', horoH: 'Today’s sky', horoP: 'A new text every night for each sign, with love, work, the day’s Moon and one piece of advice.', horoCta: 'Read today’s horoscope',
+  compatK: 'Compatibility', compatH: 'How well do you get on, according to the stars?', compatP: 'Pick two signs and see your compatibility in love, friendship, business and family. With both birth charts, the comparison is far more precise.',
+  compatA: 'Your sign', compatB: 'Their sign', compatCta: 'See compatibility', compatCta2: 'Compare birth charts',
+  rels: ['Love', 'Friendship', 'Business', 'Family'],
+  libK: 'Arcane Library', libH: 'Everything behind each reading', libP: 'The meaning of the 78 cards, the 12 signs, how the birth chart is calculated and how the horoscope is written, gathered in one place.',
+  lib: [['cards', '', 'The 78 tarot cards', 'Upright, reversed, love and work meanings.'], ['signs', '', 'The 12 signs', 'Dates, element, ruler and personality of each sign.'], ['method', '', 'How the chart is calculated', 'Ephemerides, historical time zone, rising sign and houses.'], ['library', '#reading', 'How to read tarot', 'Position, reversed cards and the spread as a whole.']],
+  libCta: 'Enter the Library',
+  faqH: 'Frequently asked questions',
+  sun: ['Sun', 'centre of the system'], periods: ['88 days', '225 days', '687 days', '11.9 years', '29.5 years', '84 years', '165 years', '248 years'],
+};
+
+const data = {
+  lang,
+  astro: {
+    signs: SIGNS.map(s => s.name[lang]), glyphs: SIGNS.map(s => s.glyph + '\uFE0E'), el: ELEMENTS[lang], ru: SIGNS.map(s => P[s.ruler]), dr: SIGNS.map(s => dateRange(s, lang)),
+    planets: ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'].map((k, i) => [P[k], C.periods[i]]), sun: C.sun,
+  },
+  deck: { again: C.deckAgain },
+  majors: majors.map(c => ({ id: c.id, motif: c.motif, name: c.name[lang], numeral: c.numeral[lang], mean: first(c.up[lang]), href: path(lang, 'card', c.slug[lang]) })),
+  chart: path(lang, 'chart'),
+};
+
+const jsonld = [{
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': site + '/#website', url: site + path(lang, 'home'), name: 'ARCANUM', inLanguage: lang, publisher: { '@id': site + '/#org' } },
+    { '@type': 'Organization', '@id': site + '/#org', name: 'ARCANUM', url: site + '/', logo: site + '/favicon.svg' },
+    { '@type': 'WebApplication', name: es ? 'Calculadora de carta astral ARCANUM' : 'ARCANUM birth chart calculator', url: site + path(lang, 'chart'), applicationCategory: 'LifestyleApplication', operatingSystem: 'Web', inLanguage: lang, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
+  ],
+}];
+---
+<Base lang={lang} route="home" title={C.title} description={C.desc} jsonld={jsonld} bare>
+  <div class="orrery" id="orrery">
+    <canvas id="astro" aria-label={C.astro}></canvas>
+    <div class="tags" id="tags" aria-hidden="true"></div>
+    <div class="callouts" id="callouts">
+      <svg class="co-lines" aria-hidden="true">{C.callouts.map(() => <g><line /><circle r="3.5" /><circle class="co-ring" r="9" /></g>)}</svg>
+      {C.callouts.map(([k, r, h, p]) => <a class="callout glass" data-k={k} href={path(lang, r)}><b>{h}<svg class="arr co-arr" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v9.5M2.5 7 7 11.5 11.5 7" /></svg></b><span>{p}</span></a>)}
+    </div>
+  </div>
+  <section class="hero" id="hero">
+    <div class="ui">
+      <h1>{C.h1}</h1>
+      <div class="intro">
+        <p class="sub">{C.sub}</p>
+        <p class="intro-cta"><a class="btn solid" href="#carta" id="discover">{C.discover}<svg class="arr" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v9.5M2.5 7 7 11.5 11.5 7" /></svg></a></p>
+      </div>
+      <div class="stage-space" id="stage-space" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="hs hs-chart" id="carta" aria-labelledby="h-chart">
+    <div class="hs-wrap chart-wrap">
+      <header class="hs-center chart-hd">
+        <h2 id="h-chart">{C.chartH}</h2>
+        <p class="hs-p">{C.chartP}</p>
+      </header>
+      <div class="chart-stage" id="chart-stage">
+        <div class="chart-space" id="chart-space" aria-hidden="true"></div>
+        <div class="read glass" aria-live="polite">
+        <div class="read-hd">
+          <small>{T.sign.sunIn}</small>
+          <div class="read-n"><span class="read-g js-glyph" aria-hidden="true"></span><b class="js-sign">&nbsp;</b></div>
+        </div>
+        <dl><dt>{T.sign.dates}</dt><dd class="js-dates"></dd><dt>{T.sign.element}</dt><dd class="js-el"></dd><dt>{T.sign.ruler}</dt><dd class="js-ru"></dd></dl>
+      </div>
+      </div>
+      <form class="form glass" id="form" action={path(lang, 'chart')} method="get" aria-labelledby="form-t">
+        <p class="form-t" id="form-t">{C.formT}</p>
+        <div class="f"><label class="sr" for="bd">{C.bd}</label><input id="bd" name="d" type="date" required></div>
+        <div class="f"><label class="sr" for="bt">{C.bt}</label><input id="bt" name="t" type="time"></div>
+        <div class="f wide"><label class="sr" for="bp">{C.bp}</label><input id="bp" name="p" type="text" placeholder={C.placeEx} autocomplete="off"></div>
+        <button class="btn solid" type="submit">{C.calc}</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="hs hs-tarot" id="tarot" aria-labelledby="h-tarot">
+    <div class="hs-wrap hs-split">
+      <div class="hs-text">
+        <p class="hs-k">{C.tarotK}</p>
+        <h2 id="h-tarot">{C.tarotH}</h2>
+        <p class="hs-p">{C.tarotP}</p>
+        <ul class="hs-spreads">{C.spreads.map(([n, l, d]) => <li><b>{n}</b><span><strong>{l}:</strong> {d}</span></li>)}</ul>
+        <p class="hs-cta"><a class="btn solid" href={path(lang, 'tarot')}>{C.tarotCta}</a><a class="btn ghost" href={path(lang, 'cards')}>{C.tarotCta2}</a></p>
+      </div>
+      <div class="deck-stage">
+        <canvas id="deck3d" role="button" tabindex="0" aria-label={C.deckLabel}></canvas>
+        <div class="deck-foot">
+          <p class="deck-hint" id="deck-hint">{C.deckHint}</p>
+          <div class="deck-info glass" id="deck-info" hidden aria-live="polite">
+            <a id="deck-name" href="#"></a><p id="deck-mean"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hs hs-horo" id="horoscopo" aria-labelledby="h-horo">
+    <div class="hs-wrap">
+      <div class="hs-text hs-center">
+        <p class="hs-k">{C.horoK}</p>
+        <h2 id="h-horo">{C.horoH}</h2>
+        <p class="hs-p" id="horo-date">{C.horoP}</p>
+      </div>
+      <ul class="signs hs-signs" id="signs">
+        {SIGNS.map((s, i) => <li class="glass" data-i={i}><a href={path(lang, 'horoscopeSign', s.slug[lang])}><b><span class="g" aria-hidden="true">{s.glyph}&#xFE0E;</span>{s.name[lang]}</b><svg class="arr sg-arr" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v9.5M2.5 7 7 11.5 11.5 7" /></svg><span data-short={s.id}>{s.kw[lang].join(' · ')}</span></a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="hs hs-compat" id="compatibilidad" aria-labelledby="h-compat">
+    <div class="hs-wrap hs-split">
+      <div class="hs-text">
+        <p class="hs-k">{C.compatK}</p>
+        <h2 id="h-compat">{C.compatH}</h2>
+        <p class="hs-p">{C.compatP}</p>
+        <ul class="hs-rels">{C.rels.map(r => <li>{r}</li>)}</ul>
+        <form class="pair-pick glass" action={path(lang, 'compat')} method="get">
+          <input type="hidden" name="m" value="signs" />
+          <label><span>{C.compatA}</span><select name="a">{SIGNS.map((s, i) => <option value={s.slug[lang]} selected={i === 0}>{s.glyph}&#xFE0E; {s.name[lang]}</option>)}</select></label>
+          <span class="pair-plus" aria-hidden="true">+</span>
+          <label><span>{C.compatB}</span><select name="b">{SIGNS.map((s, i) => <option value={s.slug[lang]} selected={i === 4}>{s.glyph}&#xFE0E; {s.name[lang]}</option>)}</select></label>
+          <button class="btn solid" type="submit">{C.compatCta}</button>
+        </form>
+        <p class="hs-cta"><a class="btn ghost" href={`${path(lang, 'compat')}?m=charts`}>{C.compatCta2}</a></p>
+      </div>
+      <div aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="hs hs-lib" id="biblioteca" aria-labelledby="h-lib">
+    <div class="hs-wrap">
+      <div class="hs-text hs-center">
+        <p class="hs-k">{C.libK}</p>
+        <h2 id="h-lib">{C.libH}</h2>
+        <p class="hs-p">{C.libP}</p>
+      </div>
+      <ul class="lib-tiles">
+        {C.lib.map(([r, h, t, d]) => <li><a class="glass" href={path(lang, r) + h}><b>{t}</b><span>{d}</span></a></li>)}
+      </ul>
+      <p class="hs-cta hs-center"><a class="btn solid" href={path(lang, 'library')}>{C.libCta}</a></p>
+    </div>
+  </section>
+
+  <section class="seo" id="preguntas">
+    <div class="wrap">
+      <Faq items={faqFor('home', lang)} lang={lang} id="faq" title={C.faqH} />
+    </div>
+  </section>
+
+  <script type="application/json" id="home-data" set:html={JSON.stringify(data)} />
+</Base>
+
+<script>
+  import '../scripts/home.js';
+</script>

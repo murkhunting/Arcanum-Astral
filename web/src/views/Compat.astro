@@ -1,0 +1,144 @@
+---
+// /es/compatibilidad/ (comparator + 12×12 table) and /es/compatibilidad/{a}-y-{b}/ (78 static pair pages)
+import Base from '../layouts/Base.astro';
+import CompatApp from '../islands/CompatApp.jsx';
+import { path } from '../i18n/index.js';
+import Faq from '../components/Faq.astro';
+import { faqFor } from '../data/faq.js';
+import { SIGNS, ELEMENTS, MODALITIES, PLANET_NAMES, dateRange } from '../data/signs.js';
+import { RELS, REL_NAMES, allScores, pairReading, pairSummary, pairSlug, signScore, DIST_NAMES, signDist } from '../data/compat.js';
+const { lang, pair } = Astro.props;
+const es = lang === 'es';
+const site = Astro.site?.href.replace(/\/$/, '');
+const base = [{ name: es ? 'Compatibilidad' : 'Compatibility', href: path(lang, 'compat') }];
+const ring = v => `<span class="ring sm" role="img" aria-label="${v}/100"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15.9"/><circle class="v" cx="18" cy="18" r="15.9" pathLength="100" stroke-dasharray="${v} 100"/></svg><b>${v}</b></span>`;
+const ringLg = v => ring(v).replace('ring sm', 'ring lg');
+let title, description, crumbs, jsonld = [], P;
+if (pair) {
+  const [a, b] = pair, A = SIGNS[a], B = SIGNS[b], nA = A.name[lang], nB = B.name[lang];
+  const name = es ? `${nA} y ${nB}` : `${nA} and ${nB}`;
+  title = es ? `Compatibilidad ${name}: amor, amistad, trabajo y familia | ARCANUM` : `${name} compatibility: love, friendship, work, family | ARCANUM`;
+  const summary = pairSummary(a, b, lang);
+  description = summary.length > 155 ? summary.slice(0, 152).replace(/\s\S*$/, '') + '…' : summary;
+  crumbs = [...base, { name, href: path(lang, 'compatPair', pairSlug(a, b, lang)) }];
+  const R = Object.fromEntries(RELS.map(r => [r, pairReading(a, b, r, lang)]));
+  const relQ = es ? { love: 'en el amor', friendship: 'en la amistad', business: 'en los negocios', family: 'en la familia' } : { love: 'in love', friendship: 'as friends', business: 'in business', family: 'as family' };
+  const faq = [
+    [es ? `¿Son compatibles ${nA} y ${nB}?` : `Are ${nA} and ${nB} compatible?`, summary],
+    ...RELS.map(r => [es ? `¿Cómo son ${nA} y ${nB} ${relQ[r]}?` : `What are ${nA} and ${nB} like ${relQ[r]}?`,
+      `${es ? `${nA} y ${nB} ${relQ[r]}` : `${nA} and ${nB} ${relQ[r]}`}: ${R[r].score}/100, ${R[r].verdict.toLowerCase()}. ${R[r].text} ${R[r].elem}`]),
+    [es ? `¿Qué aporta cada uno a la pareja ${nA} y ${nB}?` : `What does each bring to a ${nA} and ${nB} pair?`, R.love.roles.join(' ')],
+    [es ? `¿Cuál es la clave para que ${nA} y ${nB} funcionen?` : `What is the key for ${nA} and ${nB} to work?`, R.love.tip],
+  ];
+  jsonld = [
+    { '@context': 'https://schema.org', '@type': 'Article', headline: title.split(' | ')[0], inLanguage: lang, url: site + path(lang, 'compatPair', pairSlug(a, b, lang)), author: { '@type': 'Organization', name: 'ARCANUM' } },
+  ];
+  P = { faq, a, b, A, B, nA, nB, name, summary, scores: allScores(a, b), readings: RELS.map(r => pairReading(a, b, r, lang)), dist: DIST_NAMES[lang][signDist(a, b)] };
+} else {
+  title = es ? 'Compatibilidad entre signos: amor, amistad, negocios y familia | ARCANUM' : 'Zodiac compatibility: love, friendship, business and family | ARCANUM';
+  description = es ? 'Compara dos signos del zodiaco o dos cartas natales completas y descubre vuestra compatibilidad en el amor, la amistad, los negocios y la familia. Gratis.' : 'Compare two zodiac signs or two full birth charts and see your compatibility in love, friendship, business and family. Free.';
+  crumbs = base;
+  const faq = faqFor('compat', lang);
+  jsonld = [
+    { '@context': 'https://schema.org', '@type': 'WebApplication', name: es ? 'Comparador de compatibilidad ARCANUM' : 'ARCANUM compatibility calculator', url: site + path(lang, 'compat'), applicationCategory: 'LifestyleApplication', operatingSystem: 'Web', inLanguage: lang, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
+  ];
+  P = { faq };
+}
+const pairLink = (x, y) => path(lang, 'compatPair', pairSlug(x, y, lang));
+const params = pair ? { es: pairSlug(pair[0], pair[1], 'es'), en: pairSlug(pair[0], pair[1], 'en') } : {};
+---
+<Base lang={lang} route={pair ? 'compatPair' : 'compat'} params={params} title={title} description={description} crumbs={crumbs} jsonld={jsonld}>
+  {pair ? (
+    <>
+      <div class="pair-hero">
+        <div class="pair-glyphs" aria-hidden="true"><span>{P.A.glyph}&#xFE0E;</span><i>+</i><span>{P.B.glyph}&#xFE0E;</span></div>
+        <div>
+          <h1>{es ? `Compatibilidad de ${P.name}` : `${P.name} compatibility`}</h1>
+          <div class="answer-box glass"><p>{P.summary}</p></div>
+        </div>
+      </div>
+      <div class="rel-scores static">
+        {P.readings.map(r => <a href={`#${r.rel}`}><Fragment set:html={ring(r.score)} /><span>{REL_NAMES[lang][r.rel]}</span></a>)}
+      </div>
+      <div class="pair-body">
+        <div class="stack">
+          {P.readings.map(r => (
+            <article class="glass pad compat-card" id={r.rel}>
+              <header>
+                <Fragment set:html={ringLg(r.score)} />
+                <div>
+                  <p class="date-line">{REL_NAMES[lang][r.rel]}</p>
+                  <h2>{es ? `${P.name} en ${{ love: 'el amor', friendship: 'la amistad', business: 'los negocios', family: 'la familia' }[r.rel]}` : `${P.name} in ${{ love: 'love', friendship: 'friendship', business: 'business', family: 'the family' }[r.rel]}`}</h2>
+                  <p class="verdict">{r.verdict}</p>
+                </div>
+              </header>
+              <p>{r.text}</p>
+              <p>{r.elem}</p>
+              <ul class="list">{r.roles.map(x => <li>{x}</li>)}</ul>
+              <p class="tip"><b>{es ? 'Clave' : 'Key'}:</b> {r.tip}</p>
+            </article>
+          ))}
+        </div>
+        <aside class="stack">
+          <div class="glass pad">
+            <h3>{es ? 'La pareja en datos' : 'The pair at a glance'}</h3>
+            <dl class="facts">
+              <dt>{es ? 'Relación' : 'Relation'}</dt><dd>{P.dist}</dd>
+              <dt>{P.nA}</dt><dd>{ELEMENTS[lang][P.A.element]} · {MODALITIES[lang][P.A.modality]} · {PLANET_NAMES[lang][P.A.ruler]}</dd>
+              {P.a !== P.b && <><dt>{P.nB}</dt><dd>{ELEMENTS[lang][P.B.element]} · {MODALITIES[lang][P.B.modality]} · {PLANET_NAMES[lang][P.B.ruler]}</dd></>}
+            </dl>
+            <p class="hint">{P.nA}: {dateRange(P.A, lang)}{P.a !== P.b && <><br />{P.nB}: {dateRange(P.B, lang)}</>}</p>
+          </div>
+          <div class="glass pad">
+            <h3>{es ? 'Más precisión: compara vuestras cartas' : 'More precision: compare your charts'}</h3>
+            <p>{es ? 'El signo solar es solo una parte. Con fecha, hora y lugar de nacimiento comparamos la Luna, Venus, Marte y el resto de planetas.' : 'The Sun sign is only one part. With date, time and place of birth we compare the Moon, Venus, Mars and the other planets.'}</p>
+            <p><a class="btn solid" href={`${path(lang, 'compat')}?m=charts`}>{es ? 'Comparar cartas natales' : 'Compare birth charts'}</a></p>
+          </div>
+          <div class="glass pad">
+            <h3>{es ? `${P.nA} con otros signos` : `${P.nA} with other signs`}</h3>
+            <ul class="chips">{SIGNS.map((s, i) => <li><a href={pairLink(P.a, i)} aria-current={i === P.b ? 'page' : undefined}>{s.name[lang]} <small>{signScore(P.a, i, 'love')}</small></a></li>)}</ul>
+            {P.a !== P.b && <>
+              <h3 style="margin-top:20px">{es ? `${P.nB} con otros signos` : `${P.nB} with other signs`}</h3>
+              <ul class="chips">{SIGNS.map((s, i) => <li><a href={pairLink(P.b, i)} aria-current={i === P.a ? 'page' : undefined}>{s.name[lang]} <small>{signScore(P.b, i, 'love')}</small></a></li>)}</ul>
+            </>}
+            <p class="hint">{es ? 'Número: compatibilidad en el amor.' : 'Number: love compatibility.'}</p>
+          </div>
+        </aside>
+      </div>
+      <p class="row block">
+        <a class="btn ghost" href={path(lang, 'sign', P.A.slug[lang])}>{es ? `Cómo es ${P.nA}` : `About ${P.nA}`}</a>
+        {P.a !== P.b && <a class="btn ghost" href={path(lang, 'sign', P.B.slug[lang])}>{es ? `Cómo es ${P.nB}` : `About ${P.nB}`}</a>}
+      </p>
+      <div class="block"><Faq items={P.faq} lang={lang} /></div>
+    </>
+  ) : (
+    <>
+      <h1>{es ? 'Compatibilidad entre signos' : 'Zodiac compatibility'}</h1>
+      <div class="answer-box glass"><p>{es ? 'Elige dos signos y el tipo de relación (amor, amistad, negocios o familia) para ver vuestra compatibilidad al momento. Si sabéis vuestra fecha, hora y lugar de nacimiento, compara las dos cartas natales completas: es mucho más preciso.' : 'Choose two signs and the kind of relationship (love, friendship, business or family) to see your compatibility instantly. If you know your date, time and place of birth, compare both full birth charts: it is far more precise.'}</p></div>
+      <CompatApp client:load lang={lang} />
+      <section class="block">
+        <h2>{es ? 'Tabla de compatibilidad de los 12 signos' : 'Compatibility chart for all 12 signs'}</h2>
+        <p class="lead">{es ? 'Compatibilidad en el amor, de 0 a 100. Pulsa una casilla para leer la pareja completa en amor, amistad, negocios y familia.' : 'Love compatibility from 0 to 100. Click a cell to read the full pair in love, friendship, business and family.'}</p>
+        <div class="matrix-wrap glass">
+          <table class="matrix">
+            <thead><tr><th></th>{SIGNS.map(s => <th scope="col" title={s.name[lang]}><span aria-hidden="true">{s.glyph}&#xFE0E;</span><span class="sr">{s.name[lang]}</span></th>)}</tr></thead>
+            <tbody>{SIGNS.map((r, i) => (
+              <tr><th scope="row"><span aria-hidden="true">{r.glyph}&#xFE0E;</span> {r.name[lang]}</th>
+                {SIGNS.map((c, j) => { const v = signScore(i, j, 'love'); return <td style={`--v:${(v - 40) / 57}`}><a href={pairLink(i, j)} title={`${r.name[lang]} + ${c.name[lang]}`}>{v}</a></td>; })}
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </section>
+      <section class="block">
+        <h2>{es ? 'Todas las parejas de signos' : 'Every sign pair'}</h2>
+        <div class="pair-index">
+          {SIGNS.map((s, i) => (
+            <div><h3>{s.name[lang]}</h3><ul>{SIGNS.map((t, j) => <li><a href={pairLink(i, j)} title={es ? `${s.name.es} y ${t.name.es}` : `${s.name.en} and ${t.name.en}`}>{es ? 'con' : 'with'} {t.name[lang]}</a></li>)}</ul></div>
+          ))}
+        </div>
+      </section>
+      <div class="block"><Faq items={P.faq} lang={lang} /></div>
+    </>
+  )}
+</Base>

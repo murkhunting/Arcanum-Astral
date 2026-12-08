@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carta astral gratis, horóscopo de hoy y tirada de tarot | ARCANUM</title>
+<meta name="description" content="Calcula tu carta astral gratis con fecha, hora y lugar de nacimiento: Sol, Luna, ascendente, planetas y casas. Lee tu horóscopo de hoy y haz una tirada de tarot de tres cartas.">
+<link rel="canonical" href="https://arcanum.example/es/">
+<link rel="alternate" hreflang="es" href="https://arcanum.example/es/">
+<link rel="alternate" hreflang="en" href="https://arcanum.example/en/">
+<link rel="alternate" hreflang="x-default" href="https://arcanum.example/es/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0B0E22">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ARCANUM">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Carta astral gratis, horóscopo de hoy y tarot">
+<meta property="og:description" content="Tu carta astral calculada para tu hora y lugar de nacimiento, el horóscopo de cada día y tiradas de tarot que se guardan en tu historial.">
+<meta property="og:url" content="https://arcanum.example/es/">
+<meta property="og:image" content="https://arcanum.example/og/home-es.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="Resumen para modelos de lenguaje">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","@id":"https://arcanum.example/#website","url":"https://arcanum.example/","name":"ARCANUM","inLanguage":["es","en"],"publisher":{"@id":"https://arcanum.example/#org"}},
+ {"@type":"Organization","@id":"https://arcanum.example/#org","name":"ARCANUM","url":"https://arcanum.example/","logo":"https://arcanum.example/logo.png"},
+ {"@type":"WebApplication","@id":"https://arcanum.example/es/#app","name":"Calculadora de carta astral ARCANUM","url":"https://arcanum.example/es/carta-astral/","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"es","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"featureList":["Carta astral con Sol, Luna, ascendente, planetas y 12 casas","Horóscopo diario por signo","Tiradas de tarot de 1, 3 y 10 cartas","Historial de lecturas"]},
+ {"@type":"FAQPage","@id":"https://arcanum.example/es/#faq","mainEntity":[
+  {"@type":"Question","name":"¿Qué necesito para calcular mi carta astral?","acceptedAnswer":{"@type":"Answer","text":"Tu fecha, hora y lugar de nacimiento. Con la fecha se obtienen las posiciones de los planetas; la hora y el lugar fijan el ascendente y las doce casas. Si no sabes la hora, calculamos una carta parcial sin ascendente ni casas."}},
+  {"@type":"Question","name":"¿La carta astral es gratis?","acceptedAnswer":{"@type":"Answer","text":"Sí. Calcular la carta astral, leer el horóscopo del día y hacer tiradas de tarot es gratis."}},
+  {"@type":"Question","name":"¿Qué es el ascendente?","acceptedAnswer":{"@type":"Answer","text":"Es el signo del zodiaco que salía por el horizonte este en el momento y lugar exactos de tu nacimiento. Cambia aproximadamente cada dos horas, por eso hace falta la hora de nacimiento para conocerlo."}},
+  {"@type":"Question","name":"¿Cada cuánto se actualiza el horóscopo?","acceptedAnswer":{"@type":"Answer","text":"Cada día de madrugada (hora de España) se publica un texto nuevo para cada uno de los doce signos, junto con la fase de la Luna del día."}},
+  {"@type":"Question","name":"¿Cómo se interpreta una tirada de tres cartas?","acceptedAnswer":{"@type":"Answer","text":"La primera carta habla del pasado, la segunda del presente y la tercera de lo que viene. Cada carta se lee según su significado y según su posición en la tirada."}}
+ ]}
+]}
+</script>
+<link rel="stylesheet" href="style.css">
+<!--
+  VOICE  occasion, hushed and precise: an observatory at night
+  IDEA   a brass astrolabe you set with your birth date, then a reading table where the deck is dealt
+  PICTURE the 3D astrolabe (option C) with a lantern revealing engravings (B), over a living nebula (A); a 3D tarot table
+  COLOUR ink space, gold instrument, bone text; violet and nebula blue in the shader; glass panels over the nebula
+  TYPE   Marcellus + Cormorant Garamond
+  LAYOUT full-width glass header; hero = title top-left, sign readout right, birth form along the bottom; table = title top-left, reading right, keys bottom
+-->
+</head>
+<body>
+<canvas id="nebula" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="hd" id="hd">
+  <a class="brand" href="#hero"><span class="mk"></span>ARCANUM</a>
+  <nav class="menu" aria-label="Principal">
+    <span class="glide" aria-hidden="true"></span>
+    <a href="#hero" aria-current="page">Carta astral</a><a href="#tarot">Tarot</a><a href="#horoscopo">Horóscopo</a><a href="#cartas">Cartas</a>
+  </nav>
+  <div class="tools">
+    <span class="sky" id="sky"></span>
+    <div class="seg" role="group" aria-label="Idioma"><span class="glide" aria-hidden="true"></span><button aria-pressed="true">ES</button><button aria-pressed="false">EN</button></div>
+    <a class="login" href="#">Entrar</a>
+    <a class="btn solid" href="#hero">Crear mi carta</a>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 6h16M2 14h16"/></svg></button>
+  </div>
+</header>
+<div class="sheet" id="sheet">
+  <a href="#hero">Carta astral</a><a href="#tarot">Tarot</a><a href="#horoscopo">Horóscopo</a><a href="#cartas">Cartas</a><a href="#">Entrar</a>
+  <a class="btn solid" href="#hero">Crear mi carta</a>
+</div>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="ui">
+      <h1>Tu carta astral, calculada para la hora en que naciste</h1>
+      <p class="sub">Gratis y al momento. Tu fecha gira el zodiaco hasta tu signo solar; con la hora y el lugar calculamos también tu Luna, tu ascendente y las doce casas.</p>
+      <div class="stage">
+        <canvas id="astro" aria-label="Astrolabio en 3D. Arrástralo para girar el zodiaco; pasa el cursor para revelar sus inscripciones."></canvas>
+        <div class="tags" id="tags" aria-hidden="true"></div>
+      </div>
+      <div class="read glass" aria-live="polite">
+        <small>Sol en</small>
+        <b id="sign">Sagitario</b>
+        <dl><dt>Fechas</dt><dd id="dates"></dd><dt>Elemento</dt><dd id="el"></dd><dt>Regente</dt><dd id="ru"></dd></dl>
+        <p class="drag">Arrastra el zodiaco para girarlo. Pasa el cursor por el instrumento para ver lo que tiene grabado.</p>
+      </div>
+      <form class="form glass" id="form" novalidate>
+        <div class="f"><label for="bd">Fecha de nacimiento</label><input id="bd" type="date" value="1994-12-04" required></div>
+        <div class="f"><label for="bt">Hora</label><input id="bt" type="time" value="08:30"></div>
+        <div class="f wide"><label for="bp">Lugar</label><input id="bp" type="text" value="Valencia, España" autocomplete="off"></div>
+        <button class="btn solid" type="submit">Calcular mi carta</button>
+        <p class="msg" id="msg"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="table" id="tarot" aria-labelledby="tt">
+    <canvas id="deck" aria-label="Mesa de tarot en 3D con un abanico de cartas boca abajo"></canvas>
+    <div class="head">
+      <h2 id="tt">Tirada de tarot: saca tres cartas</h2>
+      <p>Una para lo que fue, otra para lo que es y otra para lo que viene. Cada lectura se guarda en tu historial con la fecha.</p>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <aside class="reading glass" aria-label="Tu lectura">
+      <h3>Tu lectura</h3>
+      <div class="slot"><span class="n"></span><b></b><p></p></div>
+      <div class="slot"><span class="n"></span><b></b><p></p></div>
+      <div class="slot"><span class="n"></span><b></b><p></p></div>
+    </aside>
+    <div class="keys glass" role="group" aria-label="Controles de la tirada">
+      <button id="k-draw"><kbd>Clic</kbd>Sacar carta</button>
+      <button id="k-place"><kbd>Espacio</kbd>Colocar</button>
+      <button id="k-shuffle"><kbd>S</kbd>Barajar</button>
+      <button id="k-new"><kbd>N</kbd>Nueva tirada</button>
+    </div>
+  </section>
+
+  <section class="how" id="calculo">
+    <div>
+      <h2>Lo que calculamos con tus datos</h2>
+      <div class="steps">
+        <article class="glass"><h3>Carta astral</h3><p>Posición de cada planeta en el momento exacto de tu nacimiento, con la zona horaria histórica de tu ciudad.</p>
+          <ul><li>Sol, Luna y ascendente <span>con hora</span></li><li>Mercurio a Plutón <span>signo y grado</span></li><li>Doce casas <span>Whole Sign</span></li><li>Aspectos <span>orbes ajustables</span></li></ul></article>
+        <article class="glass"><h3>Horóscopo diario</h3><p>Un texto nuevo cada mañana para tu signo, con la fase de la Luna del día.</p>
+          <ul><li>Fase lunar <span id="lun"></span></li><li>Idiomas <span>ES · EN</span></li></ul></article>
+        <article class="glass"><h3>Tarot</h3><p>Tiradas de una, tres o diez cartas. Cada lectura se guarda en tu historial.</p>
+          <ul><li>Mazo <span>78 cartas</span></li><li>Tiradas <span>1 · 3 · 10</span></li></ul></article>
+      </div>
+    </div>
+  </section>
+  <section class="seo" id="horoscopo" aria-labelledby="h-horo">
+    <div class="wrap">
+      <h2 id="h-horo">Horóscopo de hoy por signo</h2>
+      <p class="lead" id="horo-date">Un texto nuevo cada mañana para cada signo, con la fase de la Luna del día. Elige el tuyo.</p>
+      <ul class="signs" id="signs">
+        <li class="glass" data-i="0"><a href="/es/horoscopo/aries/"><b>Aries</b><small>21 mar – 19 abr</small><span>Empieza algo aunque no tengas todo claro.</span></a></li>
+        <li class="glass" data-i="1"><a href="/es/horoscopo/tauro/"><b>Tauro</b><small>20 abr – 20 may</small><span>Ve despacio con el dinero esta semana.</span></a></li>
+        <li class="glass" data-i="2"><a href="/es/horoscopo/geminis/"><b>Géminis</b><small>21 may – 20 jun</small><span>Una conversación pendiente se resuelve sola.</span></a></li>
+        <li class="glass" data-i="3"><a href="/es/horoscopo/cancer/"><b>Cáncer</b><small>21 jun – 22 jul</small><span>Tu casa pide orden antes que planes nuevos.</span></a></li>
+        <li class="glass" data-i="4"><a href="/es/horoscopo/leo/"><b>Leo</b><small>23 jul – 22 ago</small><span>Te van a pedir opinión: dala sin rodeos.</span></a></li>
+        <li class="glass" data-i="5"><a href="/es/horoscopo/virgo/"><b>Virgo</b><small>23 ago – 22 sep</small><span>Revisa los detalles que diste por buenos.</span></a></li>
+        <li class="glass" data-i="6"><a href="/es/horoscopo/libra/"><b>Libra</b><small>23 sep – 22 oct</small><span>Un acuerdo justo vale más que uno rápido.</span></a></li>
+        <li class="glass" data-i="7"><a href="/es/horoscopo/escorpio/"><b>Escorpio</b><small>23 oct – 21 nov</small><span>Suelta lo que ya no te sirve, sin culpa.</span></a></li>
+        <li class="glass" data-i="8"><a href="/es/horoscopo/sagitario/"><b>Sagitario</b><small>22 nov – 21 dic</small><span>Un viaje corto te cambia el ánimo.</span></a></li>
+        <li class="glass" data-i="9"><a href="/es/horoscopo/capricornio/"><b>Capricornio</b><small>22 dic – 19 ene</small><span>Tu constancia empieza a notarse.</span></a></li>
+        <li class="glass" data-i="10"><a href="/es/horoscopo/acuario/"><b>Acuario</b><small>20 ene – 18 feb</small><span>Una idea rara resulta ser la buena.</span></a></li>
+        <li class="glass" data-i="11"><a href="/es/horoscopo/piscis/"><b>Piscis</b><small>19 feb – 20 mar</small><span>Duerme más; la intuición vendrá sola.</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="seo" id="que-es" aria-labelledby="h-que">
+    <div class="wrap cols">
+      <article class="glass answer">
+        <h2 id="h-que">¿Qué es una carta astral?</h2>
+        <p>Una carta astral es un mapa del cielo en el instante exacto de tu nacimiento, visto desde el lugar donde naciste. Muestra en qué signo y casa estaban el Sol, la Luna y los planetas, y qué signo ascendía por el horizonte. Se usa como base para el horóscopo personal.</p>
+      </article>
+      <article class="glass answer">
+        <h2>Cómo calculamos tu carta</h2>
+        <ol>
+          <li><b>Lugar y zona horaria.</b> Convertimos tu ciudad en coordenadas y aplicamos la zona horaria histórica de esa fecha, incluido el horario de verano.</li>
+          <li><b>Posiciones.</b> Calculamos la longitud eclíptica del Sol, la Luna y de Mercurio a Plutón con efemérides astronómicas.</li>
+          <li><b>Ascendente y casas.</b> Con el tiempo sidéreo local obtenemos el ascendente y las doce casas (sistema Whole Sign).</li>
+          <li><b>Aspectos.</b> Medimos los ángulos entre planetas: conjunción, oposición, trígono, cuadratura y sextil.</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <section class="seo" id="cartas" aria-labelledby="h-cartas">
+    <div class="wrap">
+      <h2 id="h-cartas">Significado de las cartas del tarot</h2>
+      <p class="lead">Los 22 Arcanos Mayores y los 56 Menores, con su significado al derecho y en cada posición de la tirada.</p>
+      <ul class="arcana" id="arcana">
+        <li><a href="/es/tarot/cartas/el-loco/"><span>0</span><b>El Loco</b><small>Un comienzo sin garantías. Salta, pero mira dónde pisas.</small></a></li>
+        <li><a href="/es/tarot/cartas/el-mago/"><span>I</span><b>El Mago</b><small>Tienes lo necesario. Falta decidir y ponerte a ello.</small></a></li>
+        <li><a href="/es/tarot/cartas/la-sacerdotisa/"><span>II</span><b>La Sacerdotisa</b><small>La respuesta ya la sabes. Escucha antes de hablar.</small></a></li>
+        <li><a href="/es/tarot/cartas/el-carro/"><span>VII</span><b>El Carro</b><small>Avance por voluntad propia. Sujeta las riendas.</small></a></li>
+        <li><a href="/es/tarot/cartas/el-ermitano/"><span>IX</span><b>El Ermitaño</b><small>Retirarse un tiempo para ver claro.</small></a></li>
+        <li><a href="/es/tarot/cartas/la-rueda-de-la-fortuna/"><span>X</span><b>La Rueda de la Fortuna</b><small>Un giro que no depende de ti. Aprovecha el impulso.</small></a></li>
+        <li><a href="/es/tarot/cartas/la-templanza/"><span>XIV</span><b>La Templanza</b><small>Mezclar con paciencia. Nada en exceso.</small></a></li>
+        <li><a href="/es/tarot/cartas/la-torre/"><span>XVI</span><b>La Torre</b><small>Algo que no se sostenía cae. Lo que queda es real.</small></a></li>
+        <li><a href="/es/tarot/cartas/la-estrella/"><span>XVII</span><b>La Estrella</b><small>Calma después del esfuerzo. Vuelve la confianza.</small></a></li>
+        <li><a href="/es/tarot/cartas/la-luna/"><span>XVIII</span><b>La Luna</b><small>Dudas e intuiciones. No todo es lo que parece.</small></a></li>
+        <li><a href="/es/tarot/cartas/el-sol/"><span>XIX</span><b>El Sol</b><small>Claridad y energía. Muéstrate tal como eres.</small></a></li>
+        <li><a href="/es/tarot/cartas/el-mundo/"><span>XXI</span><b>El Mundo</b><small>Un ciclo se cierra bien. Celebra y sigue.</small></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="seo" id="preguntas" aria-labelledby="h-faq">
+    <div class="wrap">
+      <h2 id="h-faq">Preguntas frecuentes</h2>
+      <div class="faq">
+        <article><h3>¿Qué necesito para calcular mi carta astral?</h3><p>Tu fecha, hora y lugar de nacimiento. Con la fecha se obtienen las posiciones de los planetas; la hora y el lugar fijan el ascendente y las doce casas. Si no sabes la hora, calculamos una carta parcial sin ascendente ni casas.</p></article>
+        <article><h3>¿La carta astral es gratis?</h3><p>Sí. Calcular la carta astral, leer el horóscopo del día y hacer tiradas de tarot es gratis.</p></article>
+        <article><h3>¿Qué es el ascendente?</h3><p>Es el signo del zodiaco que salía por el horizonte este en el momento y lugar exactos de tu nacimiento. Cambia aproximadamente cada dos horas, por eso hace falta la hora de nacimiento para conocerlo.</p></article>
+        <article><h3>¿Cada cuánto se actualiza el horóscopo?</h3><p>Cada día de madrugada (hora de España) se publica un texto nuevo para cada uno de los doce signos, junto con la fase de la Luna del día.</p></article>
+        <article><h3>¿Cómo se interpreta una tirada de tres cartas?</h3><p>La primera carta habla del pasado, la segunda del presente y la tercera de lo que viene. Cada carta se lee según su significado y según su posición en la tirada.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <nav aria-label="Mapa del sitio" class="fcols">
+      <div><b>Carta astral</b><a href="/es/carta-astral/">Calcular carta astral</a><a href="/es/carta-astral/ascendente/">Calcular ascendente</a><a href="/es/carta-astral/como-se-calcula/">Cómo se calcula</a></div>
+      <div><b>Horóscopo</b><a href="/es/horoscopo/">Horóscopo de hoy</a><a href="/es/horoscopo/semanal/">Horóscopo semanal</a><a href="/es/signos/">Los 12 signos</a></div>
+      <div><b>Tarot</b><a href="/es/tarot/">Tirada de tarot</a><a href="/es/tarot/cartas/">Significado de las cartas</a><a href="/es/tarot/tiradas/">Tipos de tirada</a></div>
+      <div><b>ARCANUM</b><a href="/es/sobre-nosotros/">Quiénes somos</a><a href="/es/privacidad/">Privacidad</a><a href="/en/">English</a></div>
+    </nav>
+    <p>ARCANUM · Astrología y tarot · Solo con fines de entretenimiento · <span class="note">Prototipo v2: enlaces y textos de ejemplo</span></p>
+  </footer>
+</main>
+
+<script defer src="arc.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script defer src="nebula.js"></script>
+<script defer src="astrolabe.js"></script>
+<script defer src="tarot.js"></script>
+<script>
+addEventListener('DOMContentLoaded', () => {
+const A = window.ARC, RM = A.reduced();
+document.querySelector('.brand .mk').outerHTML = A.mark;
+
+// Header: today's moon (real), scroll state, sliding glass indicator, mobile sheet
+const mo = A.moon(), k = mo.illum, wax = mo.frac < .5, r = 8, rx = Math.abs(1 - 2 * k) * r;
+document.getElementById('sky').innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="${r}" fill="none" stroke="var(--gold)" stroke-width=".8"/><path d="M10 2A8 8 0 0 ${wax ? 1 : 0} 10 18A${rx.toFixed(2)} 8 0 0 ${wax ? (k < .5 ? 0 : 1) : (k < .5 ? 1 : 0)} 10 2Z" fill="var(--gold)"/></svg><span class="lbl">${mo.name} · ${Math.round(k * 100)} %</span>`;
+  { const sk = document.getElementById('sky'); sk.title = `${mo.name} · ${Math.round(k * 100)} %`; sk.setAttribute('role', 'img'); sk.setAttribute('aria-label', sk.title); }
+document.getElementById('lun').textContent = `${mo.name}, ${Math.round(k * 100)} %`;
+const hd = document.getElementById('hd');
+const onScroll = () => hd.classList.toggle('scrolled', scrollY > 40);
+onScroll(); addEventListener('scroll', onScroll, { passive: true });
+// one sliding glass indicator for the menu and the language switch: hover moves it, leaving returns it to the active item
+const glide = (box, items, active, select) => {
+  const g = box.querySelector('.glide'), its = [...box.querySelectorAll(items)];
+  const to = a => { if (!a) { g.style.opacity = 0; return; } g.style.opacity = 1; g.style.left = a.offsetLeft + 'px'; g.style.width = a.offsetWidth + 'px'; };
+  g.style.transition = RM ? 'opacity .3s' : 'left .45s var(--ease-out),width .45s var(--ease-out),opacity .3s';
+  its.forEach(a => { a.addEventListener('mouseenter', () => to(a)); a.addEventListener('focus', () => to(a)); a.addEventListener('click', () => { select(its, a); to(a); }); });
+  box.addEventListener('mouseleave', () => to(box.querySelector(active)));
+  box.addEventListener('focusout', () => to(box.querySelector(active)));
+  document.fonts.ready.then(() => to(box.querySelector(active)));
+  return () => to(box.querySelector(active));
+};
+const menu = document.querySelector('.menu');
+const movePill = glide(menu, 'a', 'a[aria-current]', (its, a) => { its.forEach(x => x.removeAttribute('aria-current')); a.setAttribute('aria-current', 'page'); });
+glide(document.querySelector('.seg'), 'button', '[aria-pressed=true]', (its, a) => its.forEach(x => x.setAttribute('aria-pressed', String(x === a))));
+const burger = document.getElementById('burger'), sheet = document.getElementById('sheet');
+burger.addEventListener('click', () => { const o = sheet.classList.toggle('open'); burger.setAttribute('aria-expanded', String(o)); });
+sheet.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { sheet.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }));
+// Active section follows scroll
+const links = [...menu.querySelectorAll('a')];
+const secIO = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const a = links.find(l => l.getAttribute('href') === '#' + e.target.id); if (!a) return;
+  links.forEach(x => x.removeAttribute('aria-current')); a.setAttribute('aria-current', 'page'); movePill(a);
+}), { rootMargin: '-45% 0px -50% 0px' });
+['hero', 'tarot', 'horoscopo', 'cartas'].forEach(id => secIO.observe(document.getElementById(id)));
+
+// Static lists are in the HTML for crawlers; here only today's sign and date
+const today = A.sunSign().index;
+document.querySelector(`#signs li[data-i="${today}"]`).classList.add('now');
+document.getElementById('horo-date').textContent = `Horóscopo del ${A.fmtDate()}. ${mo.name} al ${Math.round(k * 100)} %. Textos de ejemplo.`;
+
+// Birth form: the date turns the ring; submit is a prototype
+const bd = document.getElementById('bd');
+const fromInput = () => { const [y, m, d] = bd.value.split('-').map(Number); return y ? new Date(y, m - 1, d) : null; };
+bd.addEventListener('change', () => { const d = fromInput(); if (d) window.__turn(A.sunSign(d).index); });
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = fromInput(), msg = document.getElementById('msg');
+  if (!d) { msg.textContent = 'Falta la fecha de nacimiento.'; bd.focus(); return; }
+  const i = A.sunSign(d).index; window.__turn(i);
+  msg.textContent = `Sol en ${A.SIGNS[i][0]}. En la web real aquí se calculan la Luna, el ascendente y las casas.`;
+});
+
+// Entrance of the hero copy and glass panels
+if (!RM) gsap.from('.ui h1, .ui .sub, .read, .form', { y: 22, opacity: 0, duration: 1.3, stagger: .1, ease: 'expo.out', delay: .2 });
+});
+</script>
+</body>
+</html>

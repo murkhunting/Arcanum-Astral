@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARCANUM Grabado vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+/* VOICE  hushed, editorial: an old almanac opened at night
+   IDEA   a gold engraving plate; light from your hand reveals what is cut into it
+   PICTURE one large engraving (sun, eye, moon, zodiac ring) drawn line by line, lit by a lantern that follows the pointer
+   COLOUR ink ground, gold line at two strengths, bone text; violet only as the lantern's halo
+   TYPE   Marcellus headline at poster size, Cormorant Garamond text
+   LAYOUT text left 42%, engraving right bleeding off the edge; phone: engraving first as a band, then text */
+.hero{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,.58fr);align-items:center;padding:110px 0 48px max(5vw,16px);overflow:hidden;background:radial-gradient(70% 90% at 78% 50%,color-mix(in srgb,var(--nebula) 70%,transparent),transparent 70%),var(--ink)}
+.txt{position:relative;z-index:2;padding-right:2vw}
+.txt h1{margin:0 0 28px;font:400 clamp(42px,5.4vw,96px)/1 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.txt p{margin:0 0 32px;max-width:40ch;color:var(--soft);font-size:20px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:40px}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:6px 28px;padding-top:20px;border-top:1px solid var(--hair);font-size:17px;color:var(--soft)}
+.meta b{display:block;font:400 13px/1.4 var(--display);letter-spacing:.08em;color:var(--gold)}
+.plate{position:relative;height:min(118vh,1100px);margin-right:-12vw;margin-block:-8vh;--mx:50%;--my:47%;touch-action:pan-y}
+.plate svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lit{-webkit-mask-image:radial-gradient(circle var(--lr,230px) at var(--mx) var(--my),#000 25%,transparent 72%);mask-image:radial-gradient(circle var(--lr,230px) at var(--mx) var(--my),#000 25%,transparent 72%)}
+.halo{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 300px at var(--mx) var(--my),color-mix(in srgb,var(--violet) 55%,transparent),transparent 70%);mix-blend-mode:screen}
+.hint{position:absolute;left:max(5vw,16px);bottom:22px;font:italic 500 15px/1 var(--text);color:var(--soft)}
+.band{overflow:hidden;border-block:1px solid var(--line);padding:22px 0;background:var(--ink)}
+.track{display:flex;width:max-content;gap:40px;font:400 clamp(30px,4vw,56px)/1 var(--display);color:transparent;-webkit-text-stroke:1px var(--gold);white-space:nowrap;will-change:transform}
+.track span{display:flex;align-items:center;gap:40px}
+.track svg{width:18px;height:18px;color:var(--gold)}
+.track .on{color:var(--gold);-webkit-text-stroke:0}
+.horo{padding:clamp(64px,9vw,130px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px);max-width:1340px;margin:0 auto}
+.horo h2{margin:0 0 18px;font:400 clamp(32px,3.8vw,56px)/1.04 var(--display);text-wrap:balance}
+.horo .lead{color:var(--soft);margin:0 0 28px}
+.mine{border:1px solid var(--line);padding:28px;position:sticky;top:100px}
+.mine h3{margin:0 0 6px;font:400 30px/1.1 var(--display);color:var(--gold)}
+.mine small{display:block;margin-bottom:16px;color:var(--soft);font-size:16px}
+.mine p{margin:0;font-size:20px}
+.list{margin:0;padding:0;list-style:none;border-top:1px solid var(--hair)}
+.list li{display:grid;grid-template-columns:9.5em 7.5em minmax(0,1fr);gap:16px;align-items:baseline;padding:16px 4px;border-bottom:1px solid var(--hair);transition:background .3s}
+.list li:hover{background:color-mix(in srgb,var(--violet) 22%,transparent)}
+.list b{font:400 20px/1.2 var(--display)}
+.list i{font-style:normal;font-size:15px;color:var(--soft);white-space:nowrap}
+.list span{color:var(--soft);font-size:18px}
+.list li.cur b{color:var(--gold)}
+.foot{padding:40px max(5vw,16px) 96px;border-top:1px solid var(--hair);display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;color:var(--soft);font-size:16px}
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr);padding:88px max(5vw,16px) 40px}
+  .plate{order:-1;height:min(92vw,560px);margin:0 -12vw 8px}
+  .hint{display:none}
+  .horo{grid-template-columns:minmax(0,1fr)}
+  .mine{position:static}
+  .list li{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}
+  .list span{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<nav class="nav" aria-label="Principal">
+  <a class="brand" href="index.html" title="Volver a las opciones"><span class="mk"></span>ARCANUM</a>
+  <ul><li><a href="#">Horóscopo</a></li><li><a href="#">Tarot</a></li><li><a href="#">Carta astral</a></li><li><a href="#">Historial</a></li></ul>
+  <span class="lang"><b>ES</b> / EN</span>
+  <span class="switch" role="group" aria-label="Opciones de diseño"><span>Opción</span><a href="a-oraculo.html">A</a><a href="b-grabado.html" aria-current="page">B</a><a href="c-astrolabio.html">C</a></span>
+  <a class="btn" href="#">Entrar</a>
+</nav>
+<main>
+  <section class="hero">
+    <div class="txt">
+      <h1 id="title">El cielo del día en que naciste, leído cada mañana.</h1>
+      <p>Con tu fecha, hora y lugar de nacimiento calculamos tu carta astral. Cada día te damos el horóscopo de tu signo y puedes consultar el tarot con tiradas de una, tres o diez cartas.</p>
+      <div class="ctas"><a class="btn solid" href="#">Calcular mi carta</a><a class="btn" href="#hoy">Ver el horóscopo de hoy</a></div>
+      <div class="meta"><div><b>Hoy</b><span id="d"></span></div><div><b>Luna</b><span id="m"></span></div></div>
+    </div>
+    <div class="plate" id="plate" aria-hidden="true">
+      <svg id="base" viewBox="0 0 800 940" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="halo"></div>
+      <svg id="lit" class="lit" viewBox="0 0 800 940" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <span class="hint">Mueve el cursor sobre el grabado</span>
+  </section>
+
+  <div class="band" aria-hidden="true"><div class="track" id="track"></div></div>
+
+  <section class="horo" id="hoy">
+    <div>
+      <h2>Horóscopo de hoy</h2>
+      <p class="lead">Un texto por signo, renovado cada mañana. Al registrarte, el tuyo tiene en cuenta tu Luna y tu ascendente.</p>
+      <div class="mine"><h3 id="sn"></h3><small id="sd">El Sol está en este signo hoy</small><p id="st"></p></div>
+    </div>
+    <div>
+      <ul class="list" id="list"></ul>
+      <p class="note">Textos de ejemplo.</p>
+    </div>
+  </section>
+  <footer class="foot"><span>ARCANUM · Astrología y tarot · Solo con fines de entretenimiento</span><span class="note">Prototipo B de 3 · ilustración provisional generada por código</span></footer>
+</main>
+
+<script src="common.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+{
+const A = window.ARC, RM = A.reduced();
+document.querySelector('.brand .mk').outerHTML = A.mark;
+const mo = A.moon(), sun = A.sunSign();
+document.getElementById('d').textContent = A.fmtDate();
+document.getElementById('m').textContent = `${mo.name}, ${Math.round(mo.illum * 100)} %`;
+
+// ---- The engraving. Built twice: a dim base and a lit copy (full gold, hatching, hidden inscriptions)
+const cx = 400, cy = 470, G = 'var(--gold)';
+const signs = A.SIGNS.map(s => s[0].toUpperCase());
+function plate(lit) {
+  const o = lit ? 1 : .34, w = lit ? 1.1 : .8;
+  const ringText = signs.map(s => s).join('  ·  ') + '  ·  ';
+  return `<defs>
+      <pattern id="ht${lit}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="${G}" stroke-width=".9"/></pattern>
+      <pattern id="hx${lit}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><path d="M0 0V6M0 0H6" stroke="${G}" stroke-width=".5"/></pattern>
+      <path id="ring${lit}" d="M${cx} ${cy - 330}a330 330 0 1 1 -.1 0"/>
+    </defs>
+    <g fill="none" stroke="${G}" stroke-opacity="${o}" stroke-width="${w}">
+      <circle class="draw" cx="${cx}" cy="${cy}" r="362"/>
+      <circle class="draw" cx="${cx}" cy="${cy}" r="350"/>
+      <circle class="draw" cx="${cx}" cy="${cy}" r="306"/>
+      <g class="spin s1"><path class="draw" d="${A.spokes(cx, cy, 310, 348, 120)}" stroke-width=".6"/></g>
+      <g class="spin s2"><path class="draw" d="${A.spokes(cx, cy, 128, 300, 72)}" stroke-width=".5" stroke-opacity="${o * .6}"/></g>
+      <g class="spin s3"><path class="draw" d="${A.rays(cx, cy, 120, 250, 24, 13, -90)}" fill="${lit ? `url(#ht${lit})` : 'none'}"/></g>
+      <circle class="draw" cx="${cx}" cy="${cy}" r="118" fill="${lit ? `url(#hx${lit})` : 'none'}"/>
+      <circle class="draw" cx="${cx}" cy="${cy}" r="96" fill="var(--ink)"/>
+      <path class="draw" d="M${cx - 70} ${cy}q70-62 140 0q-70 62-140 0z" fill="var(--ink)"/>
+      <circle class="draw" cx="${cx}" cy="${cy}" r="30" fill="${lit ? `url(#ht${lit})` : 'none'}"/>
+      <circle cx="${cx}" cy="${cy}" r="11" fill="${G}" fill-opacity="${o}" stroke="none"/>
+      <path class="draw" d="${Array.from({ length: 9 }, (_, i) => { const t = Math.PI * (1.15 + i * .0875); return `M${(cx + Math.cos(t) * 74).toFixed(1)} ${(cy - 14 + Math.sin(t) * 40).toFixed(1)}l${(Math.cos(t) * 12).toFixed(1)} ${(Math.sin(t) * 10).toFixed(1)}`; }).join('')}"/>
+      <path class="draw" d="M${cx + 66} ${cy - 418}a62 62 0 1 0 0 108a50 50 0 1 1 0-108z" fill="${lit ? `url(#ht${lit})` : 'var(--ink)'}"/>
+      <path class="draw" d="M${cx - 230} ${cy + 368}h460l-26 22 26 22h-460l26-22z" fill="var(--ink)"/>
+      <path class="draw" d="M${cx - 230} ${cy + 368}l-40 8v30l40 6M${cx + 230} ${cy + 368}l40 8v30l-40 6" />
+    </g>
+    ${[[110, 150], [690, 170], [86, 760], [712, 740], [180, 300], [630, 320]].map(([x, y], i) => `<path d="${A.star(x, y, i < 4 ? 14 : 8, 4, 8)}" fill="none" stroke="${G}" stroke-opacity="${o}" class="draw"/>`).join('')}
+    <text font-family="Marcellus,serif" font-size="15" letter-spacing="6" fill="${G}" fill-opacity="${lit ? 1 : .3}"><textPath href="#ring${lit}" textLength="2060">${ringText}</textPath></text>
+    <text x="${cx}" y="${cy + 398}" text-anchor="middle" font-family="Marcellus,serif" font-size="20" letter-spacing="8" fill="${G}" fill-opacity="${o}">ARCANUM · MMXXVI</text>
+    ${lit ? `<text x="${cx}" y="${cy + 175}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="22" fill="var(--bone)">quod est superius est sicut quod inferius</text>
+      <text x="${cx}" y="${cy - 150}" text-anchor="middle" font-family="Marcellus,serif" font-size="15" letter-spacing="5" fill="var(--bone)">SOL IN ${signs[sun.index]}</text>` : ''}`;
+}
+const base = document.getElementById('base'), lit = document.getElementById('lit');
+base.innerHTML = plate(0); lit.innerHTML = plate(1);
+
+// ---- Lantern: a soft circle of light following the pointer; drifts by itself on touch
+const pl = document.getElementById('plate');
+const L = { x: 50, y: 47 }, T = { x: 50, y: 47 };
+let hasPointer = false;
+pl.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  hasPointer = true;
+  const b = pl.getBoundingClientRect();
+  T.x = (e.clientX - b.left) / b.width * 100; T.y = (e.clientY - b.top) / b.height * 100;
+});
+pl.addEventListener('pointerleave', () => { hasPointer = false; });
+let ph = 0;
+gsap.ticker.add((t, dt) => {
+  if (RM) return;
+  if (!hasPointer) { ph += dt / 1000 * .35; T.x = 50 + Math.cos(ph) * 18; T.y = 48 + Math.sin(ph * 1.3) * 16; }
+  L.x += (T.x - L.x) * .08; L.y += (T.y - L.y) * .08;
+  pl.style.setProperty('--mx', L.x.toFixed(2) + '%'); pl.style.setProperty('--my', L.y.toFixed(2) + '%');
+});
+
+// ---- Zodiac band: speed follows scroll velocity
+const track = document.getElementById('track');
+const sep = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0L8.6 5.4 14 7 8.6 8.6 7 14 5.4 8.6 0 7 5.4 5.4Z" fill="currentColor"/></svg>`;
+const strip = A.SIGNS.map((s, i) => `<span class="${i === sun.index ? 'on' : ''}">${s[0]}${sep}</span>`).join('');
+track.innerHTML = strip + strip;
+
+// ---- Horoscope list (sample texts)
+const H = ['Empieza algo aunque no tengas todo claro.', 'Ve despacio con el dinero esta semana.', 'Una conversación pendiente se resuelve sola.', 'Tu casa pide orden antes que planes nuevos.',
+  'Te van a pedir opinión: dala sin rodeos.', 'Revisa los detalles que diste por buenos.', 'Un acuerdo justo vale más que uno rápido.', 'Suelta lo que ya no te sirve, sin culpa.',
+  'Un viaje corto te cambia el ánimo.', 'Tu constancia empieza a notarse.', 'Una idea rara resulta ser la buena.', 'Duerme más; la intuición vendrá sola.'];
+const R = ['21 mar – 19 abr', '20 abr – 20 may', '21 may – 20 jun', '21 jun – 22 jul', '23 jul – 22 ago', '23 ago – 22 sep', '23 sep – 22 oct', '23 oct – 21 nov', '22 nov – 21 dic', '22 dic – 19 ene', '20 ene – 18 feb', '19 feb – 20 mar'];
+document.getElementById('list').innerHTML = A.SIGNS.map((s, i) => `<li class="${i === sun.index ? 'cur' : ''}"><b>${s[0]}</b><i>${R[i]}</i><span>${H[i]}</span></li>`).join('');
+document.getElementById('sn').textContent = A.SIGNS[sun.index][0];
+document.getElementById('sd').textContent = `${R[sun.index]} · el Sol está en este signo hoy`;
+document.getElementById('st').textContent = H[sun.index] + ' La Luna, ' + mo.name.toLowerCase() + ', favorece cerrar asuntos antes que abrirlos.';
+
+gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin);
+if (RM) {
+  pl.style.setProperty('--lr', '420px');
+} else {
+  // Smooth scroll (Lenis) driving ScrollTrigger
+  const lenis = new Lenis({ lerp: .09 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+
+  // Entrance: the plate is engraved line by line, the headline rises line by line
+  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+  tl.from(base.querySelectorAll('.draw'), { drawSVG: 0, duration: 2.4, stagger: .05, ease: 'power2.inOut' }, 0)
+    .from(lit, { opacity: 0, duration: 1.6 }, 1.4);
+  document.fonts.ready.then(() => {
+    const st = SplitText.create('#title', { type: 'lines', mask: 'lines' });
+    gsap.from(st.lines, { yPercent: 110, duration: 1.4, stagger: .1, ease: 'expo.out', delay: .2 });
+    gsap.from('.txt p, .ctas, .meta', { y: 20, opacity: 0, duration: 1.2, stagger: .1, ease: 'expo.out', delay: .6 });
+  });
+
+  // Slow rotation of the ray rings, opposite directions
+  gsap.to('.s1', { rotation: 360, svgOrigin: '400 470', duration: 240, repeat: -1, ease: 'none' });
+  gsap.to('.s2', { rotation: -360, svgOrigin: '400 470', duration: 180, repeat: -1, ease: 'none' });
+  gsap.to('.s3', { rotation: 360, svgOrigin: '400 470', duration: 120, repeat: -1, ease: 'none' });
+
+  // Scroll: plate turns and rises; band speed follows scroll velocity
+  gsap.to('#plate', { rotation: 18, yPercent: -10, scale: .92, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  let x = 0, v = 1;
+  const half = () => track.scrollWidth / 2;
+  ScrollTrigger.create({ onUpdate: s => { v = 1 + Math.min(Math.abs(s.getVelocity()) / 300, 8); } });
+  gsap.ticker.add((t, dt) => { v += (1 - v) * .05; x -= v * dt * .06; if (-x > half()) x += half(); track.style.transform = `translateX(${x}px)`; });
+}
+}
+</script>
+</body>
+</html>

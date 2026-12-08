@@ -1,0 +1,66 @@
+---
+// /es/horoscopo/{signo}/ — the PHP cron writes today's text between the <!--horo:…--> markers every morning (PLAN §17.2).
+import Base from '../layouts/Base.astro';
+import { path, t } from '../i18n/index.js';
+import Faq from '../components/Faq.astro';
+import { horoSignFaq } from '../data/faq.js';
+import { SIGNS, ELEMENTS, MODALITIES, PLANET_NAMES, dateRange } from '../data/signs.js';
+const { lang, sign } = Astro.props;
+const T = t(lang), es = lang === 'es', s = sign, name = s.name[lang];
+const title = es ? `Horóscopo de ${name} hoy: amor, trabajo y consejo | ARCANUM` : `${name} horoscope today: love, work and advice | ARCANUM`;
+const description = es ? `Horóscopo de ${name} de hoy, actualizado cada mañana: amor, trabajo, la Luna del día y un consejo. ${name}: ${dateRange(s, 'es')}.` : `Today's ${name} horoscope, updated every morning: love, work, the day's Moon and one piece of advice. ${name}: ${dateRange(s, 'en')}.`;
+const crumbs = [{ name: es ? 'Horóscopo' : 'Horoscope', href: path(lang, 'horoscope') }, { name, href: path(lang, 'horoscopeSign', s.slug[lang]) }];
+const others = SIGNS.filter(x => x.id !== s.id);
+---
+<Base lang={lang} route="horoscopeSign" params={{ es: s.slug.es, en: s.slug.en }} title={title} description={description} crumbs={crumbs} ogType="article">
+  <Fragment slot="head"><Fragment set:html={'<!--horo:ld--><!--/horo:ld-->'} /></Fragment>
+  <div class="sign-hero">
+    <div>
+      <p class="date-line" id="h-date"><Fragment set:html={'<!--horo:date--><!--/horo:date-->'} /></p>
+      <h1>{es ? `Horóscopo de ${name} hoy` : `${name} horoscope today`}</h1>
+      <div class="answer-box glass prose" id="h-text" data-sign={s.id}><Fragment set:html={'<!--horo:text--><!--/horo:text-->'} /></div>
+      <p class="hint">{es ? 'Texto generado a partir de la posición de la Luna del día y su relación con tu signo. Se renueva cada madrugada (hora de España). Con fines de entretenimiento.' : 'Text generated from the day’s Moon position and its relation to your sign. Renewed every morning (Spanish time). For entertainment.'}</p>
+    </div>
+    <aside class="glass pad">
+      <div class="glyph" aria-hidden="true">{s.glyph}&#xFE0E;</div>
+      <dl class="facts">
+        <dt>{T.sign.dates}</dt><dd>{dateRange(s, lang)}</dd>
+        <dt>{T.sign.element}</dt><dd>{ELEMENTS[lang][s.element]}</dd>
+        <dt>{T.sign.modality}</dt><dd>{MODALITIES[lang][s.modality]}</dd>
+        <dt>{T.sign.ruler}</dt><dd>{PLANET_NAMES[lang][s.ruler]}</dd>
+      </dl>
+      <p style="margin:18px 0 0"><a class="btn ghost" href={path(lang, 'sign', s.slug[lang])}>{es ? `Cómo es ${name}` : `About ${name}`}</a></p>
+    </aside>
+  </div>
+
+  <section class="block two">
+    <article class="glass pad"><h2>{es ? `${name} en el amor` : `${name} in love`}</h2><p>{s.love[lang]}</p></article>
+    <article class="glass pad"><h2>{es ? `${name} en el trabajo` : `${name} at work`}</h2><p>{s.work[lang]}</p></article>
+  </section>
+
+  <section class="block">
+    <h2>{es ? '¿Quieres algo más personal?' : 'Want something more personal?'}</h2>
+    <p class="lead">{es ? 'El horóscopo por signo solar es general. Tu carta astral muestra también tu Luna y tu ascendente, que cambian mucho la lectura.' : 'A Sun-sign horoscope is general. Your birth chart also shows your Moon and rising sign, which change the reading a lot.'}</p>
+    <a class="btn solid" href={path(lang, 'chart')}>{T.cta}</a>
+  </section>
+  <div class="block"><Faq items={horoSignFaq(s, lang)} lang={lang} /></div>
+
+  <nav class="block" aria-label={es ? 'Otros signos' : 'Other signs'}>
+    <h2>{es ? 'Horóscopo de hoy de los otros signos' : 'Today’s horoscope for the other signs'}</h2>
+    <ul class="chips">{others.map(x => <li><a href={path(lang, 'horoscopeSign', x.slug[lang])}>{x.name[lang]}</a></li>)}</ul>
+  </nav>
+</Base>
+
+<script>
+  // Before the first cron run (or if it failed) the markers are empty: fill them from the API.
+  import { api } from '../scripts/api.js';
+  import { LOCALE } from '../i18n/index.js';
+  const box = document.getElementById('h-text'), lang = document.body.dataset.lang;
+  if (!box.textContent.trim()) {
+    api(`horoscope/${box.dataset.sign}?lang=${lang}`).then(r => {
+      if (!r.ok) return;
+      box.innerHTML = ''; const p = document.createElement('p'); p.textContent = r.text; box.append(p);
+      document.getElementById('h-date').textContent = new Date(r.date + 'T12:00:00').toLocaleDateString(LOCALE[lang], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    });
+  }
+</script>

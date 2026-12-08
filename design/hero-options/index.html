@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARCANUM Hero Options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+/* VOICE  a calm studio presentation of three directions
+   IDEA   three plates laid side by side on the table
+   PICTURE a real screenshot of each live prototype, linked
+   COLOUR ink ground, gold rules, bone text (brand palette unchanged)
+   TYPE   Marcellus + Cormorant Garamond
+   LAYOUT title and short brief on top; three options stacked as wide rows, image left, notes right; phone stacks */
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(40px,6vw,88px) max(4vw,16px) 80px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:48px;font:400 16px/1 var(--display);letter-spacing:.22em}
+.top svg{width:28px;height:28px;color:var(--gold)}
+h1{margin:0 0 16px;font:400 clamp(36px,4.4vw,64px)/1.04 var(--display);letter-spacing:-.01em;max-width:18ch;text-wrap:balance}
+.brief{margin:0 0 56px;max-width:62ch;color:var(--soft);font-size:20px}
+.opt{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding:40px 0;border-top:1px solid var(--line);align-items:start}
+.shot{display:block;position:relative;border:1px solid var(--line);overflow:hidden}
+.shot img{display:block;width:100%;height:auto;transition:transform 1.2s var(--ease-out)}
+.shot:hover img{transform:scale(1.03)}
+.opt h2{margin:0 0 12px;font:400 clamp(28px,2.8vw,40px)/1.05 var(--display)}
+.opt h2 span{color:var(--gold)}
+.opt p{margin:0 0 18px;color:var(--soft)}
+.opt dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 16px;margin:0 0 24px;font-size:17px}
+.opt dt{font:400 14px/1.6 var(--display);letter-spacing:.04em;color:var(--gold)}
+.opt dd{margin:0}
+.end{border-top:1px solid var(--line);padding-top:32px;color:var(--soft);font-size:17px}
+@media (max-width:820px){.opt{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top" id="top">ARCANUM</div>
+  <h1>Tres direcciones para el nuevo hero</h1>
+  <p class="brief">Las tres mantienen la paleta corporativa (ink, violeta, oro, hueso) y las tipografías Marcellus y Cormorant Garamond. Todas funcionan en móvil y respetan el modo de movimiento reducido. Ábrelas a pantalla completa y mueve el cursor: el movimiento es la mitad del diseño.</p>
+
+  <article class="opt">
+    <a class="shot" href="a-oraculo.html"><img src="shots/a-oraculo.jpg" alt="Opción A: tres cartas de tarot en 3D sobre una nebulosa animada" width="1200" height="750"></a>
+    <div>
+      <h2><span>A</span> · Oráculo</h2>
+      <p>La mesa de lectura. Una nebulosa viva en WebGL, la palabra ARCANUM grabada a toda anchura y tres cartas que se reparten al cargar, siguen la mano y se giran al tocarlas. Al hacer scroll el mazo se abre en una tirada de tres.</p>
+      <dl><dt>Momento</dt><dd>Reparto de cartas y giro de El Sol</dd><dt>Técnica</dt><dd>Shader de fragmentos propio, GSAP + ScrollTrigger, CSS 3D</dd><dt>Fuerte en</dt><dd>Enseña el producto (tarot) en el primer segundo</dd><dt>Ojo con</dt><dd>La más pesada en GPU; en móviles antiguos baja la resolución del shader</dd></dl>
+      <a class="btn solid" href="a-oraculo.html">Abrir opción A</a>
+    </div>
+  </article>
+
+  <article class="opt">
+    <a class="shot" href="b-grabado.html"><img src="shots/b-grabado.jpg" alt="Opción B: grabado dorado de un sol con un ojo, revelado por un farol" width="1200" height="750"></a>
+    <div>
+      <h2><span>B</span> · Grabado vivo</h2>
+      <p>Un almanaque abierto de noche. Titular editorial enorme a la izquierda y, a la derecha, una lámina grabada que se dibuja línea a línea. El cursor es un farol: donde ilumina aparecen la trama, el oro pleno e inscripciones ocultas.</p>
+      <dl><dt>Momento</dt><dd>El farol que revela el grabado</dd><dt>Técnica</dt><dd>SVG + GSAP DrawSVG y SplitText, máscara CSS, Lenis, banda zodiacal que acelera con el scroll</dd><dt>Fuerte en</dt><dd>La más fiel a la guía de estilo del grabado; ligera y sin WebGL</dd><dt>Ojo con</dt><dd>Depende de la calidad final de la ilustración (aquí es provisional)</dd></dl>
+      <a class="btn solid" href="b-grabado.html">Abrir opción B</a>
+    </div>
+  </article>
+
+  <article class="opt">
+    <a class="shot" href="c-astrolabio.html"><img src="shots/c-astrolabio.jpg" alt="Opción C: astrolabio dorado en 3D con el zodiaco girado hasta Sagitario" width="1200" height="750"></a>
+    <div>
+      <h2><span>C</span> · Astrolabio</h2>
+      <p>Un instrumento que se ajusta con tu fecha. Un astrolabio de oro en 3D con anillos armilares y planetas en órbita. Al poner tu fecha de nacimiento el zodiaco gira hasta tu signo; también se puede arrastrar. Al hacer scroll la cámara entra en el instrumento.</p>
+      <dl><dt>Momento</dt><dd>El anillo que gira hasta tu signo</dd><dt>Técnica</dt><dd>three.js (escena 3D real), texturas dibujadas en canvas, shader de estrellas, GSAP</dd><dt>Fuerte en</dt><dd>El hero ya es el producto: el formulario de nacimiento está en la primera pantalla</dd><dt>Ojo con</dt><dd>Añade three.js (unos 150 KB comprimido); en producción se carga solo en la portada</dd></dl>
+      <a class="btn solid" href="c-astrolabio.html">Abrir opción C</a>
+    </div>
+  </article>
+
+  <p class="end">Cartas, ilustraciones y textos de horóscopo son provisionales, generados por código para probar estilo y movimiento. La fase lunar y el signo solar se calculan de verdad con la fecha de hoy.</p>
+</div>
+<script src="common.js"></script>
+<script>{ document.getElementById('top').insertAdjacentHTML('afterbegin', window.ARC.mark); }</script>
+</body>
+</html>

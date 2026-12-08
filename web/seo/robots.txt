@@ -1,0 +1,13 @@
+# ARCANUM — template for web/public/robots.txt (replace arcanum.example with the final domain)
+# All search and AI-answer crawlers are welcome (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User,
+# Claude-SearchBot, PerplexityBot...): the goal is to be found and cited.
+# Do not add per-bot groups unless blocking one: a named group replaces the * rules for that bot.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /es/perfil/
+Disallow: /en/profile/
+Disallow: /es/historial/
+Disallow: /en/history/
+
+Sitemap: https://arcanum.example/sitemap-index.xml

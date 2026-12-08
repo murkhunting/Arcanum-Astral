@@ -1,0 +1,153 @@
+---
+// Biblioteca Arcana: hub that gathers the reference content (tarot cards, how to read tarot, signs, chart method, horoscope, compatibility).
+import Base from '../layouts/Base.astro';
+import { path, t } from '../i18n/index.js';
+import Faq from '../components/Faq.astro';
+import { faqFor } from '../data/faq.js';
+import { SIGNS, ELEMENTS, PLANET_NAMES, dateRange } from '../data/signs.js';
+import { CARDS, SUITS } from '../data/tarot/index.js';
+const { lang } = Astro.props;
+const T = t(lang), es = lang === 'es';
+const site = Astro.site?.href.replace(/\/$/, '');
+const first = s => s.split(/(?<=\.)\s/)[0];
+const majors = CARDS.filter(c => c.arcana === 'major');
+
+const C = es ? {
+  title: 'Biblioteca Arcana: tarot, signos, carta astral y horóscopo | ARCANUM',
+  desc: 'Todo el conocimiento de ARCANUM en un lugar: el significado de las 78 cartas del tarot, cómo se lee una tirada, los 12 signos del zodiaco, cómo se calcula la carta astral y cómo se escribe el horóscopo.',
+  h1: 'Biblioteca Arcana',
+  intro: 'La Biblioteca Arcana reúne todo lo que hay detrás de ARCANUM: el significado de las 78 cartas del tarot, cómo se lee una tirada, los 12 signos del zodiaco, cómo calculamos la carta astral y cómo se escribe el horóscopo de cada día.',
+  toc: [['tarot', 'Cartas del tarot'], ['leer', 'Cómo se lee el tarot'], ['signos', 'Los 12 signos'], ['carta', 'La carta astral'], ['horoscopo', 'El horóscopo'], ['compatibilidad', 'Compatibilidad']],
+  tarotH: 'Las 78 cartas del tarot', tarotP: 'El mazo tiene 22 Arcanos Mayores, que hablan de las grandes etapas de la vida, y 56 Arcanos Menores, repartidos en cuatro palos que muestran el día a día.',
+  majorsH: 'Arcanos Mayores', minorsH: 'Arcanos Menores', allCards: 'Ver las 78 cartas',
+  readH: 'Cómo se lee el tarot', readP: 'Una carta no se lee sola: su significado cambia según el lugar que ocupa en la tirada y según salga normal o invertida.',
+  read: [
+    ['La posición', 'Cada tirada asigna un papel a cada hueco. En la de tres cartas, la primera habla del pasado, la segunda del presente y la tercera de lo que viene.'],
+    ['Normal o invertida', 'Normal, la carta muestra su sentido pleno. Invertida, su influencia se debilita, se retrasa o depende más de lo que cambies tú.'],
+    ['El conjunto', 'Muchos Arcanos Mayores indican un momento importante; un palo que se repite marca el terreno (emociones, dinero, ideas o acción) y los números repetidos refuerzan un tema.'],
+  ],
+  spreads: 'Hacer una tirada',
+  signsH: 'Los 12 signos del zodiaco', signsP: 'El zodiaco tropical divide el cielo en 12 signos de 30°, empezando por Aries en el equinoccio de marzo. Cada uno tiene un elemento, una modalidad y un planeta regente.',
+  chartH: 'Cómo se calcula la carta astral', chartP: 'La carta astral es el mapa del cielo en el instante y el lugar exactos de tu nacimiento. Así la calculamos:',
+  chart: [
+    ['Lugar y hora', 'Convertimos tu ciudad en coordenadas y tu hora local en tiempo universal, con la zona horaria histórica y el horario de verano de esa fecha.'],
+    ['Posiciones', 'Calculamos la longitud eclíptica del Sol, la Luna y los planetas de Mercurio a Plutón con efemérides astronómicas.'],
+    ['Ascendente y casas', 'Con el tiempo sidéreo local obtenemos el ascendente, el medio cielo y las doce casas (sistema Whole Sign).'],
+    ['Aspectos', 'Medimos los ángulos entre planetas: conjunción, sextil, cuadratura, trígono y oposición.'],
+  ],
+  method: 'El método completo', calc: 'Calcular mi carta',
+  horoH: 'Cómo funciona el horóscopo', horoP: 'Cada madrugada (hora de España) se escribe un texto nuevo para cada signo. Parte del signo en el que está la Luna ese día, de su fase y de la relación de ese signo con el tuyo: armonía, tensión o contraste.',
+  horoBtn: 'Horóscopo de hoy',
+  compatH: 'Compatibilidad entre signos', compatP: 'La compatibilidad combina la distancia entre dos signos en el zodiaco, sus elementos y si comparten planeta regente, con un peso distinto para el amor, la amistad, los negocios y la familia. Con las dos cartas natales, comparamos además los planetas de una persona con los de la otra (sinastría).',
+  compatBtn: 'Comparar dos signos',
+} : {
+  title: 'Arcane Library: tarot, signs, birth chart and horoscope | ARCANUM',
+  desc: 'All of ARCANUM’s knowledge in one place: the meaning of the 78 tarot cards, how to read a spread, the 12 zodiac signs, how the birth chart is calculated and how the horoscope is written.',
+  h1: 'Arcane Library',
+  intro: 'The Arcane Library gathers everything behind ARCANUM: the meaning of the 78 tarot cards, how to read a spread, the 12 zodiac signs, how we calculate the birth chart and how each day’s horoscope is written.',
+  toc: [['tarot', 'Tarot cards'], ['reading', 'How to read tarot'], ['signs', 'The 12 signs'], ['chart', 'The birth chart'], ['horoscope', 'The horoscope'], ['compatibility', 'Compatibility']],
+  tarotH: 'The 78 tarot cards', tarotP: 'The deck has 22 Major Arcana, which speak of life’s great stages, and 56 Minor Arcana in four suits that show everyday life.',
+  majorsH: 'Major Arcana', minorsH: 'Minor Arcana', allCards: 'See all 78 cards',
+  readH: 'How to read tarot', readP: 'A card is never read alone: its meaning changes with the place it takes in the spread and whether it comes out upright or reversed.',
+  read: [
+    ['Position', 'Each spread gives every slot a role. In the three-card spread, the first card speaks of the past, the second of the present and the third of what is coming.'],
+    ['Upright or reversed', 'Upright, the card shows its full sense. Reversed, its influence weakens, is delayed or depends more on what you change.'],
+    ['The whole', 'Many Major Arcana point to an important moment; a repeated suit marks the ground (feelings, money, ideas or action) and repeated numbers reinforce a theme.'],
+  ],
+  spreads: 'Do a reading',
+  signsH: 'The 12 zodiac signs', signsP: 'The tropical zodiac divides the sky into 12 signs of 30°, starting with Aries at the March equinox. Each has an element, a modality and a ruling planet.',
+  chartH: 'How the birth chart is calculated', chartP: 'The birth chart is a map of the sky at the exact moment and place you were born. This is how we calculate it:',
+  chart: [
+    ['Place and time', 'We turn your city into coordinates and your local time into universal time, with the historical time zone and daylight saving of that date.'],
+    ['Positions', 'We calculate the ecliptic longitude of the Sun, the Moon and the planets from Mercury to Pluto with astronomical ephemerides.'],
+    ['Rising sign and houses', 'From local sidereal time we get the ascendant, the midheaven and the twelve houses (Whole Sign system).'],
+    ['Aspects', 'We measure the angles between planets: conjunction, sextile, square, trine and opposition.'],
+  ],
+  method: 'The full method', calc: 'Calculate my chart',
+  horoH: 'How the horoscope works', horoP: 'Every night (Spanish time) a new text is written for each sign. It starts from the sign the Moon is in that day, its phase and how that sign relates to yours: harmony, tension or contrast.',
+  horoBtn: 'Today’s horoscope',
+  compatH: 'Zodiac compatibility', compatP: 'Compatibility combines the distance between two signs in the zodiac, their elements and whether they share a ruling planet, weighted differently for love, friendship, business and family. With both birth charts, we also compare one person’s planets with the other’s (synastry).',
+  compatBtn: 'Compare two signs',
+};
+const id = Object.fromEntries(C.toc.map(([k], i) => [i, k]));
+const url = site + path(lang, 'library');
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': url + '#page', url, name: C.h1, description: C.desc, inLanguage: lang,
+  isPartOf: { '@id': site + '/#website' },
+  hasPart: [
+    { '@type': 'WebPage', name: C.tarotH, url: site + path(lang, 'cards') },
+    { '@type': 'WebPage', name: C.signsH, url: site + path(lang, 'signs') },
+    { '@type': 'WebPage', name: C.chartH, url: site + path(lang, 'method') },
+    { '@type': 'WebPage', name: C.horoH, url: site + path(lang, 'horoscope') },
+    { '@type': 'WebPage', name: C.compatH, url: site + path(lang, 'compat') },
+  ],
+}];
+---
+<Base lang={lang} route="library" title={C.title} description={C.desc} jsonld={jsonld}>
+  <h1>{C.h1}</h1>
+  <div class="answer-box glass"><p>{C.intro}</p></div>
+  <nav class="toc" aria-label={es ? 'Secciones de la biblioteca' : 'Library sections'}>
+    {C.toc.map(([k, l]) => <a href={`#${k}`}>{l}</a>)}
+  </nav>
+
+  <section class="block" id={id[0]}>
+    <h2>{C.tarotH}</h2>
+    <p class="lead">{C.tarotP}</p>
+    <h3>{C.majorsH}</h3>
+    <ul class="arcana">
+      {majors.map(c => <li><a href={path(lang, 'card', c.slug[lang])}><span>{c.numeral[lang]}</span><b>{c.name[lang]}</b><small>{first(c.up[lang])}</small></a></li>)}
+    </ul>
+    <h3 class="lib-sub">{C.minorsH}</h3>
+    <div class="suits">
+      {SUITS.map(s => (
+        <article class="glass pad">
+          <h4>{s.name[lang]}</h4>
+          <p>{s.about[lang]}</p>
+          <ul>{CARDS.filter(c => c.suit === s.id).map(c => <li><a href={path(lang, 'card', c.slug[lang])}>{c.name[lang]}</a></li>)}</ul>
+        </article>
+      ))}
+    </div>
+    <p class="lib-cta"><a class="btn ghost" href={path(lang, 'cards')}>{C.allCards}</a></p>
+  </section>
+
+  <section class="block" id={id[1]}>
+    <h2>{C.readH}</h2>
+    <p class="lead">{C.readP}</p>
+    <div class="lib-steps">
+      {C.read.map(([h, p]) => <article class="glass pad"><h3>{h}</h3><p>{p}</p></article>)}
+    </div>
+    <p class="lib-cta"><a class="btn solid" href={path(lang, 'tarot')}>{C.spreads}</a></p>
+  </section>
+
+  <section class="block" id={id[2]}>
+    <h2>{C.signsH}</h2>
+    <p class="lead">{C.signsP}</p>
+    <ul class="signs">
+      {SIGNS.map(s => <li class="glass"><a href={path(lang, 'sign', s.slug[lang])}><b>{s.name[lang]}</b><small>{dateRange(s, lang)} · {ELEMENTS[lang][s.element]} · {PLANET_NAMES[lang][s.ruler]}</small><span>{first(s.summary[lang])}</span></a></li>)}
+    </ul>
+  </section>
+
+  <section class="block" id={id[3]}>
+    <h2>{C.chartH}</h2>
+    <p class="lead">{C.chartP}</p>
+    <ol class="lib-steps">
+      {C.chart.map(([h, p], i) => <li class="glass pad"><h3><span>{i + 1}</span>{h}</h3><p>{p}</p></li>)}
+    </ol>
+    <p class="lib-cta row"><a class="btn solid" href={path(lang, 'chart')}>{C.calc}</a><a class="btn ghost" href={path(lang, 'method')}>{C.method}</a></p>
+  </section>
+
+  <section class="block two">
+    <article class="glass pad" id={id[4]}>
+      <h2>{C.horoH}</h2>
+      <p>{C.horoP}</p>
+      <ul class="chips">{SIGNS.map(s => <li><a href={path(lang, 'horoscopeSign', s.slug[lang])}>{s.name[lang]}</a></li>)}</ul>
+      <p class="lib-cta"><a class="btn ghost" href={path(lang, 'horoscope')}>{C.horoBtn}</a></p>
+    </article>
+    <article class="glass pad" id={id[5]}>
+      <h2>{C.compatH}</h2>
+      <p>{C.compatP}</p>
+      <p class="lib-cta"><a class="btn ghost" href={path(lang, 'compat')}>{C.compatBtn}</a></p>
+    </article>
+  </section>
+  <div class="block"><Faq items={faqFor('library', lang)} lang={lang} /></div>
+</Base>

@@ -1,0 +1,16 @@
+---
+import { path, t } from '../i18n/index.js';
+const { lang } = Astro.props;
+const F = t(lang).foot;
+const year = new Date().getFullYear();
+---
+<footer class="site-foot">
+  <span class="foot-sky" aria-hidden="true"><span class="sky-glow"></span></span>
+  <nav class="fcols" aria-label="Footer">
+    <div><b>{F.chart}</b><a href={path(lang, 'chart')}>{F.calcChart}</a><a href={path(lang, 'method')}>{F.method}</a></div>
+    <div><b>{F.horoscope}</b><a href={path(lang, 'horoscope')}>{F.today}</a><a href={path(lang, 'signs')}>{F.signs}</a><a href={path(lang, 'compat')}>{F.compat}</a></div>
+    <div><b>{F.tarot}</b><a href={path(lang, 'tarot')}>{F.reading}</a><a href={path(lang, 'cards')}>{F.meanings}</a></div>
+    <div><b>{F.brand}</b><a href={path(lang, 'library')}>{t(lang).nav.library}</a><a href={path(lang, 'about')}>{F.about}</a><a href={path(lang, 'privacy')}>{F.privacy}</a><a href={path(lang, 'terms')}>{F.terms}</a><a href={path(lang, 'cookies')}>{F.cookies}</a></div>
+  </nav>
+  <p>© {year} ARCANUM · {F.note}</p>
+</footer>

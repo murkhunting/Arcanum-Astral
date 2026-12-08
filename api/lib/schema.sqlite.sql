@@ -1,0 +1,10 @@
+-- Same schema for local development with SQLite (created automatically on first request).
+CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', locale TEXT NOT NULL DEFAULT 'es', email_verified_at TEXT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS email_tokens (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, expires_at TEXT NOT NULL, used_at TEXT NULL);
+CREATE TABLE IF NOT EXISTS birth_profiles (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, birth_date TEXT NOT NULL, birth_time TEXT NULL, time_known INTEGER NOT NULL DEFAULT 0, birth_datetime_utc TEXT NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, place_name TEXT NOT NULL, tz TEXT NOT NULL, chart_json TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS daily_horoscopes (id INTEGER PRIMARY KEY AUTOINCREMENT, sign TEXT NOT NULL, date TEXT NOT NULL, lang TEXT NOT NULL, short TEXT NOT NULL, text TEXT NOT NULL, moon_sign INTEGER NOT NULL, source TEXT NOT NULL, UNIQUE (sign, date, lang));
+CREATE TABLE IF NOT EXISTS readings (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NULL REFERENCES users(id) ON DELETE CASCADE, anon_id TEXT NULL, spread_type TEXT NOT NULL, question TEXT NULL, cards_json TEXT NOT NULL, reading_json TEXT NOT NULL, note TEXT NULL, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_r_user ON readings (user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_r_anon ON readings (anon_id, created_at);
+CREATE TABLE IF NOT EXISTS entitlements (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, credits INTEGER NOT NULL DEFAULT 0, expires_at TEXT NULL);
+CREATE TABLE IF NOT EXISTS login_attempts (id INTEGER PRIMARY KEY AUTOINCREMENT, ip TEXT NOT NULL, email TEXT NOT NULL, created_at TEXT NOT NULL);

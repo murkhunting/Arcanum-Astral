@@ -1,0 +1,7 @@
+---
+import View from '../../../../views/Signs.astro';
+import { SIGNS } from '../../../../data/signs.js';
+export const getStaticPaths = () => SIGNS.map(s => ({ params: { slug: s.slug.en }, props: { item: s } }));
+const { item } = Astro.props;
+---
+<View lang="en" sign={item} />

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARCANUM — estilo grabado (v3)</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0B0E22;
+    --violet: #3B2A72;
+    --nebula-blue: #16205A;
+    --gold: #CDAA66;
+    --bone: #E9E2D2;
+    --gold-shade: #8C7142;
+    --line: color-mix(in srgb, var(--gold) 70%, transparent);
+    --soft: color-mix(in srgb, var(--bone) 65%, transparent);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--ink); position: relative; color: var(--bone); font-family: "Cormorant Garamond", Georgia, serif; font-size: 20px; line-height: 1.55; }
+  h1, h2, h3 { font-family: "Marcellus", Georgia, serif; font-weight: 400; }
+  /* NEBULOSA: capas con distinta profundidad (parallax) + blobs borrosos que derivan lentamente + grano */
+  .nebula { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #121641 0%, var(--ink) 70%); }
+  .layer { position: absolute; inset: -12%; transform: translate3d(calc(var(--px, 0) * var(--d) * 1px), calc(var(--py, 0) * var(--d) * 1px), 0); transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px) saturate(1.7) brightness(1.7); mix-blend-mode: screen; will-change: transform; animation: drift var(--t) ease-in-out infinite alternate, breathe calc(var(--t) / 2.2) ease-in-out infinite alternate; }
+  .b1 { width: 62vmax; height: 62vmax; left: -10%; top: -18%; background: radial-gradient(circle, color-mix(in srgb, var(--violet) 85%, transparent), transparent 65%); --t: 17s; }
+  .b2 { width: 55vmax; height: 55vmax; right: -12%; top: 6%; background: radial-gradient(circle, color-mix(in srgb, var(--nebula-blue) 90%, transparent), transparent 65%); --t: 21s; animation-delay: -7s; }
+  .b3 { width: 50vmax; height: 50vmax; left: 18%; bottom: -26%; background: radial-gradient(circle, color-mix(in srgb, var(--violet) 70%, transparent), transparent 65%); --t: 24s; animation-delay: -11s; }
+  .b4 { width: 26vmax; height: 26vmax; right: 12%; bottom: 8%; background: radial-gradient(circle, color-mix(in srgb, var(--gold) 14%, transparent), transparent 65%); --t: 28s; animation-delay: -15s; }
+  @keyframes drift { 0% { transform: translate3d(-12vmax,6vmax,0) scale(.85) rotate(0deg); } 35% { transform: translate3d(10vmax,-12vmax,0) scale(1.3) rotate(70deg); } 70% { transform: translate3d(14vmax,10vmax,0) scale(1) rotate(150deg); } 100% { transform: translate3d(-10vmax,-8vmax,0) scale(1.25) rotate(260deg); } }
+  @keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
+  .star { position: absolute; border-radius: 50%; background: var(--bone); }
+  .grain { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .10; mix-blend-mode: overlay;
+           background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  @media (prefers-reduced-motion: reduce) { .blob { animation: none; } .layer { transition: none; } }
+
+  /* HEADER: cristal tipo Apple (Liquid Glass). Solo en la capa de navegación, nunca en el contenido. */
+  .glass-nav { position: fixed; z-index: 50; top: 16px; left: 50%; transform: translateX(-50%); width: min(94%, 62rem);
+    display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: .7rem 1.1rem .7rem 1.5rem; border-radius: 24px;
+    background: linear-gradient(135deg, rgba(233,226,210,.14), rgba(233,226,210,.04) 45%, rgba(233,226,210,.09));
+    -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.08); backdrop-filter: blur(22px) saturate(1.8) brightness(1.08);
+    border: 1px solid rgba(233,226,210,.20);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.06), inset 0 0 22px rgba(205,170,102,.07), 0 14px 40px -12px rgba(0,0,0,.6); }
+  .glass-nav::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(120% 140% at 12% -30%, rgba(255,255,255,.28), transparent 45%); mix-blend-mode: soft-light; }
+  .glass-nav .logo { font-family: "Marcellus", serif; letter-spacing: .38em; font-size: .95rem; color: var(--bone); }
+  .glass-nav nav { display: flex; gap: 1.8rem; }
+  .glass-nav nav a { font-family: "Marcellus", serif; font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: var(--soft); }
+  .glass-nav nav a:first-child { color: var(--gold); }
+  .glass-nav .right { display: flex; align-items: center; gap: 1rem; }
+  .glass-nav .lang { font-family: "Marcellus", serif; font-size: .75rem; letter-spacing: .2em; color: var(--soft); }
+  .glass-nav .lang b { color: var(--bone); font-weight: 400; }
+  .glass-nav .btn { padding: .6rem 1.2rem; font-size: .7rem; border-radius: 14px; background: rgba(205,170,102,.14); }
+  @supports not (backdrop-filter: blur(1px)) { .glass-nav { background: color-mix(in srgb, var(--ink) 88%, transparent); } }
+  @media (max-width: 700px) { .glass-nav nav { display: none; } }
+
+  .rays { position: relative; }
+  .rays::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-conic-gradient(from 0deg at 50% 45%, color-mix(in srgb, var(--gold) 10%, transparent) 0 1.2deg, transparent 1.2deg 4.5deg);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 45%, transparent 6%, #000 28%, transparent 76%); mask-image: radial-gradient(ellipse at 50% 45%, transparent 6%, #000 28%, transparent 76%); }
+
+  .hero { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 14vh 6vw 6vh; }
+  .frame { position: relative; width: min(100%, 64rem); min-height: 80vh; border: 1px solid var(--gold); padding: 7px; display: grid; }
+  .frame > .in { border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 38%, transparent); display: grid; place-items: center; padding: 8vh 6vw; position: relative; }
+  .frame svg.corner { position: absolute; width: 90px; height: 90px; }
+  .tl { top: -1px; left: -1px; } .tr { top: -1px; right: -1px; transform: scaleX(-1); }
+  .bl { bottom: -1px; left: -1px; transform: scaleY(-1); } .br { bottom: -1px; right: -1px; transform: scale(-1); }
+  .hero small { font-family: "Marcellus", serif; letter-spacing: .5em; text-transform: uppercase; color: var(--gold); font-size: .78rem; }
+  .hero h1 { font-size: clamp(2.6rem, 7vw, 5.6rem); line-height: 1.02; margin: 1.6rem 0; letter-spacing: .01em; }
+  .hero h1 em { font-family: "Cormorant Garamond", serif; font-style: italic; color: var(--gold); }
+  .hero p { color: var(--soft); max-width: 32ch; margin: 0 auto; }
+  .rule { display: flex; align-items: center; gap: 1rem; justify-content: center; margin: 2rem auto; color: var(--gold); width: 14rem; }
+  .rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .btns { display: inline-flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; margin-top: .6rem; }
+  .btn { font-family: "Marcellus", serif; font-size: .82rem; letter-spacing: .24em; text-transform: uppercase; padding: 1rem 2rem; border: 1px solid var(--gold); color: var(--gold); border-radius: 0; }
+  .btn.solid { background: var(--gold); color: var(--ink); }
+
+  section { padding: 8vw 6vw; }
+  h2 { font-size: .8rem; letter-spacing: .45em; text-transform: uppercase; color: var(--gold); margin-bottom: 2.6rem; text-align: center; }
+  .palette { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 58rem; margin: 0 auto; border: 1px solid var(--line); }
+  .palette > div + div { border-left: 1px solid var(--line); }
+  .chip { height: 130px; border-bottom: 1px solid var(--line); }
+  .palette b { display: block; font-family: "Marcellus", serif; font-weight: 400; margin: 1rem 1.2rem 0; }
+  .palette span { display: block; margin: 0 1.2rem; font: .8rem ui-monospace, monospace; color: var(--soft); }
+  .palette small { display: block; margin: .3rem 1.2rem 1.2rem; font-size: .92rem; line-height: 1.3; color: var(--soft); }
+  .note { max-width: 58rem; margin: 2rem auto 0; color: var(--soft); text-align: center; }
+
+  .stage { display: flex; gap: 4rem; justify-content: center; flex-wrap: wrap; align-items: flex-start; }
+  figure { text-align: center; }
+  figcaption { margin-top: 1rem; color: var(--soft); font-size: .95rem; }
+  figure { perspective: 900px; }
+  .card { width: 300px; aspect-ratio: 9/16; transform-style: preserve-3d; transition: transform .35s ease-out, box-shadow .35s; border-radius: 10px; box-shadow: 0 30px 60px -25px rgba(0,0,0,.7), 0 0 80px -30px color-mix(in srgb, var(--violet) 70%, transparent); }
+  .card svg { width: 100%; height: 100%; display: block; }
+  .reading { max-width: 24rem; border-top: 1px solid var(--line); padding-top: 1.4rem; text-align: left; }
+  .reading .k { font-family: "Marcellus", serif; letter-spacing: .3em; font-size: .75rem; color: var(--gold); text-transform: uppercase; }
+  .reading h3 { font-size: 1.9rem; margin: .5rem 0 .8rem; }
+  .reading p { color: var(--soft); }
+</style>
+</head>
+<body>
+<div class="nebula" id="nebula">
+  <div class="layer" style="--d:-8"><i class="blob b1"></i><i class="blob b2"></i></div>
+  <div class="layer" style="--d:-18"><i class="blob b3"></i><i class="blob b4"></i></div>
+  <div class="layer" id="starsFar" style="--d:-10"></div>
+  <div class="layer" id="starsNear" style="--d:-30"></div>
+</div>
+<div class="grain"></div>
+
+<!-- Símbolos reutilizables: trazo fino + trama de líneas (efecto grabado) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatch" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="3.2" stroke="#CDAA66" stroke-width=".9"/></pattern>
+    <pattern id="hatchFine" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="2.2" stroke="#CDAA66" stroke-width=".6"/></pattern>
+    <linearGradient id="fadeV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff" stop-opacity=".15"/></linearGradient>
+    <mask id="hatchMask"><rect width="100" height="100" fill="url(#fadeV)"/></mask>
+    <symbol id="sunFlame" viewBox="-60 -60 120 120"></symbol>
+    <symbol id="eyeG" viewBox="-30 -18 60 36">
+      <path d="M-28 0Q0-22 28 0Q0 22-28 0Z" fill="none" stroke="#CDAA66" stroke-width="1.2"/>
+      <circle r="9" fill="url(#hatch)" stroke="#CDAA66" stroke-width="1"/><ellipse rx="1.8" ry="7" fill="#CDAA66"/>
+    </symbol>
+    <symbol id="crystal" viewBox="-10 -16 20 32">
+      <path d="M0-15L9-2L0 15L-9-2Z" fill="none" stroke="#CDAA66" stroke-width="1.1"/><path d="M0-15L0 15M-9-2H9" stroke="#CDAA66" stroke-width=".6"/><path d="M0-15L9-2L0-2Z" fill="url(#hatchFine)"/>
+    </symbol>
+    <symbol id="cornerSun" viewBox="0 0 90 90">
+      <g fill="none" stroke="#CDAA66" stroke-width="1" stroke-linecap="round">
+        <circle cx="0" cy="0" r="22"/><circle cx="0" cy="0" r="15" fill="url(#hatch)"/>
+        <g id="cr"></g>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="glass-nav">
+  <span class="logo">ARCANUM</span>
+  <nav><a>Horóscopo</a><a>Tarot</a><a>Historial</a><a>Perfil</a></nav>
+  <div class="right"><span class="lang"><b>ES</b> · EN</span><a class="btn">Entrar</a></div>
+</div>
+
+<header class="hero rays">
+  <div class="frame"><div class="in">
+    <svg class="corner tl"><use href="#cornerSun"/></svg><svg class="corner tr"><use href="#cornerSun"/></svg>
+    <svg class="corner bl"><use href="#cornerSun"/></svg><svg class="corner br"><use href="#cornerSun"/></svg>
+    <div>
+      <small>Astrología · Tarot</small>
+      <h1>Lo que dicen<br><em>las estrellas</em> de ti</h1>
+      <div class="rule">✦</div>
+      <p>Tu carta astral, tu horóscopo diario y tus tiradas de tarot.</p>
+      <div class="rule" style="margin:1.6rem auto"></div>
+      <div class="btns"><a class="btn solid">Crear mi carta</a><a class="btn">Ver el tarot</a></div>
+    </div>
+  </div></div>
+</header>
+
+<section>
+  <h2>Paleta</h2>
+  <div class="palette">
+    <div><div class="chip" style="background:#0B0E22"></div><b>Ink</b><span>#0B0E22</span><small>Azul noche muy oscuro. Base de todo</small></div>
+    <div><div class="chip" style="background:#3B2A72"></div><b>Violet</b><span>#3B2A72</span><small>Morado profundo: nebulosa, cartas y toques puntuales de interfaz</small></div>
+    <div><div class="chip" style="background:#CDAA66"></div><b>Gold</b><span>#CDAA66</span><small>Oro envejecido, mate. Líneas, trama, títulos y botones</small></div>
+    <div><div class="chip" style="background:#E9E2D2"></div><b>Bone</b><span>#E9E2D2</span><small>Hueso cálido. Texto; el secundario es este color al 65 %</small></div>
+  </div>
+  <p class="note">Cuatro colores (más un azul de nebulosa <code>#16205A</code> que solo existe dentro del fondo animado). La profundidad no viene de más colores sino de la <b>trama de líneas doradas</b> (como en el grabado): más densa = más sombra. El morado da el aire onírico; el oro sigue siendo línea.</p>
+</section>
+
+<section>
+  <h2>Cartas</h2>
+  <div class="stage">
+    <figure>
+      <div class="card"><svg viewBox="0 0 270 480" id="cardA"></svg></div>
+      <figcaption>Dorso del mazo</figcaption>
+    </figure>
+    <figure>
+      <div class="card"><svg viewBox="0 0 270 480" id="cardB"></svg></div>
+      <figcaption>Arcano: El Sol</figcaption>
+    </figure>
+    <div class="reading">
+      <div class="k">Presente · XIX</div>
+      <h3>El Sol</h3>
+      <p>Después de la espera llega la claridad. Lo que parecía oculto se muestra con una luz sencilla y generosa.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg', GOLD = '#CDAA66';
+  const el = (p, n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+
+  // Sol con rayos tipo llama: alternando rayos largos y cortos con curvas
+  function sun(p, cx, cy, r, rays = 22, hatch = true) {
+    const g = el(p, 'g', { fill: 'none', stroke: GOLD, 'stroke-width': 1 });
+    let d = '';
+    for (let i = 0; i < rays; i++) {
+      const a0 = (i / rays) * Math.PI * 2, a1 = ((i + .5) / rays) * Math.PI * 2, a2 = ((i + 1) / rays) * Math.PI * 2;
+      const tip = r * 1.7, base = r * 1.18, c = (a, k) => [cx + Math.cos(a) * k, cy + Math.sin(a) * k];
+      const [bx, by] = c(a0, base), [tx, ty] = c(a1 + .05, tip), [nx, ny] = c(a2, base), [mx, my] = c((a0 + a1) / 2 - .06, r * 1.5);
+      d += (i ? '' : `M${bx},${by}`) + ` Q${mx},${my} ${tx},${ty} Q${c((a1 + a2) / 2 + .02, r * 1.4).join(',')} ${nx},${ny}`;
+    }
+    el(g, 'path', { d: d + 'Z' });
+    el(g, 'circle', { cx, cy, r: r * 1.05 });
+    el(g, 'circle', { cx, cy, r: r * .88, fill: hatch ? 'url(#hatch)' : 'none' });
+    el(g, 'circle', { cx, cy, r: r * .62, fill: '#0B0E22' });
+  }
+  function crescent(p, cx, cy, r) {
+    const g = el(p, 'g', { stroke: GOLD, 'stroke-width': 1 });
+    el(g, 'path', { d: `M${cx + r * .3},${cy - r} A${r},${r} 0 1 0 ${cx + r * .3},${cy + r} A${r * .75},${r * .75} 0 1 1 ${cx + r * .3},${cy - r}Z`, fill: 'url(#hatch)' });
+    for (let i = 0; i < 3; i++) el(g, 'circle', { cx, cy, r: r * (1.12 + i * .1), fill: 'none', 'stroke-opacity': .35 - i * .1 });
+  }
+  function frame(p, w, h) {
+    el(p, 'rect', { x: 4, y: 4, width: w - 8, height: h - 8, rx: 10, fill: 'none', stroke: GOLD, 'stroke-width': 1.4 });
+    el(p, 'rect', { x: 10, y: 10, width: w - 20, height: h - 20, rx: 6, fill: 'none', stroke: GOLD, 'stroke-width': .7, 'stroke-opacity': .8 });
+  }
+  // Cinta simple (superior/inferior) con trama
+  function ribbon(p, w, y, flip) {
+    const s = flip ? -1 : 1, ty = flip ? y : y;
+    const g = el(p, 'g', { fill: 'none', stroke: GOLD, 'stroke-width': 1 });
+    el(g, 'path', { d: `M30,${y + s * 30} Q${w / 2},${y - s * 30} ${w - 30},${y + s * 30}` });
+    el(g, 'path', { d: `M42,${y + s * 44} Q${w / 2},${y - s * 14} ${w - 42},${y + s * 44}` });
+    el(g, 'path', { d: `M30,${y + s * 30} L24,${y + s * 70} L40,${y + s * 58} L52,${y + s * 78} L52,${y + s * 44}`, fill: 'url(#hatch)' });
+    el(g, 'path', { d: `M${w - 30},${y + s * 30} L${w - 24},${y + s * 70} L${w - 40},${y + s * 58} L${w - 52},${y + s * 78} L${w - 52},${y + s * 44}`, fill: 'url(#hatch)' });
+  }
+  function rays(p, cx, cy, w, h) {
+    const g = el(p, 'g', { stroke: GOLD, 'stroke-width': .7, 'stroke-opacity': .16 });
+    for (let i = 0; i < 90; i++) { const a = (i / 90) * Math.PI * 2; el(g, 'line', { x1: cx + Math.cos(a) * 60, y1: cy + Math.sin(a) * 60, x2: cx + Math.cos(a) * 360, y2: cy + Math.sin(a) * 360 }); }
+  }
+  function use(p, id, x, y, w, h) { el(p, 'use', { href: '#' + id, x, y, width: w, height: h }); }
+
+  // Dorso
+  (function () {
+    const s = document.getElementById('cardA'); el(s, 'rect', { width: 270, height: 480, fill: '#0B0E22' });
+    const clip = el(el(s, 'clipPath', { id: 'cl' }), 'rect', { x: 10, y: 10, width: 250, height: 460, rx: 6 });
+    const g = el(s, 'g', { 'clip-path': 'url(#cl)' }); rays(g, 135, 240, 270, 480);
+    frame(s, 270, 480); ribbon(s, 270, 56, false); ribbon(s, 270, 424, true);
+    sun(s, 135, 112, 26, 22); use(s, 'crystal', 168, 150, 14, 22); use(s, 'crystal', 94, 168, 10, 16);
+    use(s, 'eyeG', 85, 232, 46, 28); use(s, 'eyeG', 140, 232, 46, 28);
+    use(s, 'crystal', 106, 300, 14, 22); use(s, 'crystal', 156, 320, 12, 20);
+    crescent(s, 135, 372, 30);
+  })();
+
+  // Arcano: El Sol
+  (function () {
+    const s = document.getElementById('cardB'); el(s, 'rect', { width: 270, height: 480, fill: '#0B0E22' });
+    const clip = el(el(s, 'clipPath', { id: 'cl2' }), 'rect', { x: 10, y: 10, width: 250, height: 460, rx: 6 });
+    const g = el(s, 'g', { 'clip-path': 'url(#cl2)' }); rays(g, 135, 210, 270, 480);
+    frame(s, 270, 480);
+    const t = el(s, 'text', { x: 135, y: 52, 'text-anchor': 'middle', fill: GOLD, 'font-family': 'Marcellus, serif', 'font-size': 15, 'letter-spacing': 7 }); t.textContent = 'XIX';
+    el(s, 'line', { x1: 105, y1: 64, x2: 165, y2: 64, stroke: GOLD, 'stroke-width': .7 });
+    sun(s, 135, 215, 52, 28);
+    el(s, 'path', { d: 'M40,360 Q135,330 230,360', fill: 'none', stroke: GOLD, 'stroke-width': 1 });
+    el(s, 'path', { d: 'M40,372 Q135,342 230,372', fill: 'none', stroke: GOLD, 'stroke-width': .7, 'stroke-opacity': .7 });
+    const t2 = el(s, 'text', { x: 135, y: 428, 'text-anchor': 'middle', fill: '#E9E2D2', 'font-family': 'Marcellus, serif', 'font-size': 20, 'letter-spacing': 5 }); t2.textContent = 'EL SOL';
+  })();
+
+  // Estrellas en dos capas con distinta profundidad
+  (function () {
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    [['starsFar', 70, 1.4], ['starsNear', 26, 2.4]].forEach(([id, n, sz]) => {
+      const L = document.getElementById(id);
+      for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.className = 'star';
+        s.style.cssText = `left:${rnd()*100}%;top:${rnd()*100}%;width:${sz*(.6+rnd()*.8)}px;height:${sz*(.6+rnd()*.8)}px;opacity:${.2+rnd()*.6}`; L.appendChild(s); }
+    });
+  })();
+
+  // Parallax con el ratón: cada capa se mueve según su profundidad
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) {
+    const neb = document.getElementById('nebula');
+    addEventListener('pointermove', e => {
+      neb.style.setProperty('--px', (e.clientX / innerWidth - .5) * 2);
+      neb.style.setProperty('--py', (e.clientY / innerHeight - .5) * 2);
+    });
+    // Inclinación 3D de las cartas
+    document.querySelectorAll('.card').forEach(c => {
+      c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        c.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 14}deg) translateZ(10px)`; });
+      c.addEventListener('pointerleave', () => c.style.transform = '');
+    });
+  }
+</script>
+</body>
+</html>

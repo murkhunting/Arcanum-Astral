@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { path, t } from '../i18n/index.js';
+import Faq from '../components/Faq.astro';
+import { faqFor } from '../data/faq.js';
+import { SIGNS, dateRange } from '../data/signs.js';
+const { lang } = Astro.props;
+const es = lang === 'es';
+const title = es ? 'Horóscopo de hoy para los 12 signos | ARCANUM' : 'Today’s horoscope for all 12 signs | ARCANUM';
+const description = es ? 'Horóscopo diario gratis de Aries a Piscis, renovado cada mañana con la Luna del día. Amor, trabajo y un consejo para tu signo.' : 'Free daily horoscope from Aries to Pisces, renewed every morning with the day’s Moon. Love, work and advice for your sign.';
+const crumbs = [{ name: es ? 'Horóscopo' : 'Horoscope', href: path(lang, 'horoscope') }];
+const faq = faqFor('horoscope', lang);
+---
+<Base lang={lang} route="horoscope" title={title} description={description} crumbs={crumbs}>
+  <h1>{es ? 'Horóscopo de hoy' : 'Today’s horoscope'}</h1>
+  <p class="date-line" id="h-date"><Fragment set:html={'<!--horo:date--><!--/horo:date-->'} /></p>
+  <p class="lead">{es ? 'Elige tu signo para leer el texto completo de hoy: amor, trabajo, la Luna y un consejo.' : 'Choose your sign to read today’s full text: love, work, the Moon and one piece of advice.'}</p>
+  <ul class="signs" id="signs">
+    {SIGNS.map((s, i) => (
+      <li class="glass" data-i={i}><a href={path(lang, 'horoscopeSign', s.slug[lang])}>
+        <b>{s.name[lang]}</b><small>{dateRange(s, lang)}</small>
+        <span data-short={s.id}><Fragment set:html={`<!--horo:short:${s.id}-->${s.kw[lang].join(' · ')}<!--/horo:short:${s.id}-->`} /></span>
+      </a></li>
+    ))}
+  </ul>
+  <div class="block"><Faq items={faq} lang={lang} /></div>
+</Base>
+<script>
+  import { api } from '../scripts/api.js';
+  import { sunSignIndex } from '../data/signs.js';
+  const lang = document.body.dataset.lang, now = new Date();
+  document.querySelector(`#signs li[data-i="${sunSignIndex(now.getMonth() + 1, now.getDate())}"]`)?.classList.add('now');
+  if (!document.getElementById('h-date').textContent.trim()) {
+    api(`horoscope/today?lang=${lang}`).then(r => { if (r.ok) r.items.forEach(h => { const el = document.querySelector(`[data-short="${h.sign}"]`); if (el) el.textContent = h.short; }); });
+  }
+</script>

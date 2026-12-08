@@ -1,0 +1,38 @@
+---
+// /es/carta-astral/ — full birth chart (the rising sign is part of it)
+import Base from '../layouts/Base.astro';
+import ChartApp from '../islands/ChartApp.jsx';
+import { path } from '../i18n/index.js';
+import Faq from '../components/Faq.astro';
+import { faqFor } from '../data/faq.js';
+const { lang } = Astro.props;
+const es = lang === 'es';
+const site = Astro.site?.href.replace(/\/$/, '');
+const C = es ? {
+  title: 'Carta astral gratis: calcula tu carta natal completa | ARCANUM',
+  desc: 'Calcula tu carta astral gratis con fecha, hora y lugar: Sol, Luna, ascendente, planetas, casas y aspectos, con su interpretación. Al momento y en español.',
+  h1: 'Carta astral gratis',
+  answer: 'Una carta astral (o carta natal) es un mapa del cielo en el momento y lugar exactos de tu nacimiento. Muestra en qué signo estaban el Sol, la Luna y los planetas, cuál era tu ascendente y cómo se reparten en las doce casas.',
+} : {
+  title: 'Free birth chart calculator: your full natal chart | ARCANUM',
+  desc: 'Calculate your free birth chart from date, time and place: Sun, Moon, rising sign, planets, houses and aspects, with interpretations. Instant.',
+  h1: 'Free birth chart',
+  answer: 'A birth chart (natal chart) is a map of the sky at the exact time and place of your birth. It shows which sign the Sun, Moon and planets were in, your rising sign and how they fall across the twelve houses.',
+};
+const route = 'chart';
+const crumbs = [{ name: es ? 'Carta astral' : 'Birth chart', href: path(lang, 'chart') }];
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: C.h1, url: site + path(lang, route), applicationCategory: 'LifestyleApplication', operatingSystem: 'Web', inLanguage: lang, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
+];
+---
+<Base lang={lang} route={route} title={C.title} description={C.desc} crumbs={crumbs} jsonld={jsonld}>
+  <h1>{C.h1}</h1>
+  <div class="answer-box glass"><p>{C.answer}</p></div>
+  <ChartApp client:load lang={lang} registerHref={path(lang, 'register')} profileHref={path(lang, 'profile')} />
+  <section class="block">
+    <Faq items={faqFor('chart', lang)} lang={lang} />
+    <p class="row block">
+      <a class="btn ghost" href={path(lang, 'method')}>{es ? 'Cómo lo calculamos' : 'How we calculate it'}</a>
+    </p>
+  </section>
+</Base>

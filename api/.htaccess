@@ -1,0 +1,11 @@
+# ARCANUM API on Apache (Hostinger). Everything goes through index.php; internals are not reachable.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(lib|data|cron)(/|$) - [F,L]
+RewriteRule ^(config\.php|config\.sample\.php|dev-router\.php)$ - [F,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L,QSA]
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
